@@ -12,6 +12,11 @@
     return { src, link };
   }
 
+  function localAsset(file) {
+    const script = typeof document !== "undefined" ? document.currentScript : null;
+    return script?.src ? new URL(`../assets/${file}`, script.src).href : `assets/${file}`;
+  }
+
   function buildMoonData(year, monthIndex, days) {
     const moonData = {};
     for (let day = 1; day <= days; day += 1) {
@@ -62,21 +67,29 @@
     return Math.round(384400 + 22000 * Math.sin((age / synodicMonth) * Math.PI * 2));
   }
 
-  function phaseDiagram(age) {
+  function phasePath(age) {
     const angle = age / synodicMonth * Math.PI * 2;
     const waxing = angle < Math.PI;
     const x = Math.abs(Math.cos(angle)) * 48;
     const crescent = Math.cos(angle) >= 0;
     const side = waxing ? 1 : 0;
-    const d = `M50 2 A48 48 0 0 ${side} 50 98 A${Math.max(.01, x)} 48 0 0 ${crescent ? 1-side : side} 50 2`;
-    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Illustrative lunar phase</title><circle cx="50" cy="50" r="48" fill="#1b2028"/><path d="${d}" fill="#e0dfda"/></svg>`);
+    return `M50 2 A48 48 0 0 ${side} 50 98 A${Math.max(.01, x)} 48 0 0 ${crescent ? 1-side : side} 50 2 Z`;
+  }
+
+  function phaseDiagram(age) {
+    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Illustrative lunar phase</title><circle cx="50" cy="50" r="48" fill="#1b2028"/><path d="${phasePath(age)}" fill="#e0dfda"/></svg>`);
   }
 
   const sources = {
     nasaSvs: {
       label: "NASA SVS 2026 Moon Phase and Libration",
       url: "https://svs.gsfc.nasa.gov/5587/",
-      note: "2026 daily Moon images use NASA's LRO-based 2026 visualisation frames, sampled at 12:00 UT."
+      note: "NASA's 2026 lunar visualisation is a phase reference; calendar thumbnails use a locally hosted NASA LRO near-side image with the illuminated fraction calculated by Astronomy Engine. The illustration does not reproduce daily libration."
+    },
+    nasaMoonTexture: {
+      label: "NASA LRO lunar near-side image",
+      url: "https://science.nasa.gov/resource/lunar-near-side/",
+      note: "Lunar surface image: NASA/Goddard Space Flight Center/Arizona State University. Hosted with the calendar so phase thumbnails do not depend on third-party frame requests."
     },
     astronomyEngine: {
       label: "Astronomy Engine",
@@ -375,18 +388,21 @@
     trifid: nasaImage("https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2026/04/STScI-01KM5VPG2R1WX1SY7ASDJ9JEV5.jpg?w=900", "https://science.nasa.gov/asset/hubble/trifid-nebula-wide-field-camera-3-image/"),
     comet: nasaImage("https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/07/hartley2_main.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg", "https://science.nasa.gov/solar-system/comets/"),
     pleiades: nasaImage("https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2000/12/STScI-01EVT9S49SBSG3HS70G8GW5PRJ.tif?w=900", "https://science.nasa.gov/asset/hubble/ghostly-reflections-in-the-pleiades/"),
-    saturn: nasaImage("https://svs.gsfc.nasa.gov/vis/a030000/a030300/a030348/saturn_full_disk_PIA06193_print.jpg", "https://svs.gsfc.nasa.gov/30348/"),
+    saturn: nasaImage(localAsset("highlight-saturn-nasa.jpg"), "https://images.nasa.gov/details/PIA06193"),
     meteor: nasaImage("https://images-assets.nasa.gov/image/NHQ202508030001/NHQ202508030001~medium.jpg", "https://images.nasa.gov/details/NHQ202508030001"),
     cluster: nasaImage("https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2000/12/STScI-01EVT9S49SBSG3HS70G8GW5PRJ.tif?w=900", "https://science.nasa.gov/asset/hubble/ghostly-reflections-in-the-pleiades/"),
-    planets: nasaImage("https://images-assets.nasa.gov/image/PIA00405/PIA00405~medium.jpg", "https://images.nasa.gov/details/PIA00405"),
+    planets: nasaImage(localAsset("highlight-planets-nasa.jpg"), "https://science.nasa.gov/resource/our-solar-system/"),
+    uranus: nasaImage(localAsset("highlight-uranus-nasa.jpg"), "https://science.nasa.gov/resource/uranus-as-seen-by-nasas-voyager-2/"),
     venus: nasaImage("https://images-assets.nasa.gov/image/PIA00104/PIA00104~medium.jpg", "https://images.nasa.gov/details/PIA00104"),
-    sun: nasaImage("https://svs.gsfc.nasa.gov/vis/a010000/a014200/a014263/133DaysontheSun_StillSept15_print.jpg", "https://svs.gsfc.nasa.gov/14263/"),
-    eclipse: nasaImage("https://svs.gsfc.nasa.gov/vis/a010000/a014500/a014572/DallasTotality_VanessaThomas_WhiteLight_YouTube.00001_print.jpg", "https://svs.gsfc.nasa.gov/14572")
+    sun: nasaImage(localAsset("highlight-sun-nasa.jpg"), "https://science.nasa.gov/photojournal/image-of-sun-from-nasas-solar-dynamics-observatory/"),
+    eclipse: nasaImage(localAsset("highlight-eclipse-nasa.png"), "https://science.nasa.gov/image-article/centers-and-facilities/goddard/2024-total-solar-eclipse-prediction-vs-reality/")
   };
 
   window.AMC_SHARED = {
     articleData,
+    localAsset,
     phaseDiagram,
+    phasePath,
     buildMoonData,
     event,
     media,

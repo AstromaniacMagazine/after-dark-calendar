@@ -56,7 +56,10 @@ try {
  await page.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar')?.dataset.ready==='true');
  await page.locator('.amc-day[data-day="2"]').click();
  assert.match(await page.locator('.amc-day[data-day="2"] .amc-expanded').innerText(),/Total solar eclipse/);
- assert.equal(await page.locator('.amc-day[data-day="2"] img').first().evaluate(async el=>{await el.decode();return el.naturalWidth>0}),true,'2027 phase diagram must decode');
+ const moonTexture=await page.locator('.amc-day[data-day="2"] .amc-moon-img image').first().getAttribute('href');
+ assert.match(moonTexture,/(^|\/)assets\/moon-nearside-nasa\.jpg$/,'2027 Moon must use the locally hosted lunar texture');
+ const moonResponse=await page.request.get(new URL(moonTexture,page.url()).href);
+ assert.equal(moonResponse.status(),200,'2027 Moon texture must load');
  if(output){
   await fs.mkdir(output,{recursive:true});
   await page.setViewportSize({width:1920,height:1080});
@@ -91,4 +94,4 @@ try {
  assert.deepEqual(errors,[]);result.pageErrors=errors;
  console.log(JSON.stringify(result,null,2));
  await mobile.close();
-} finally {await browser.close();server.close();}
+} finally {await browser.close();server.closeAllConnections();server.close();}

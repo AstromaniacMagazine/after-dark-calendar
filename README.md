@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.10 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.11 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,12 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.11 (29 November 2026)
+
+- Bundled a NASA LRO near-side image and render Moon phases locally as detailed SVG masks, avoiding remote frame failures across browsers and future months.
+- Bundled stable NASA event highlight images, improved mobile day clearance and Today animation, and broadened Moon-aware seasonal targets and related reading.
+- Matched the Light and Night backgrounds to `#E0E0DB` and `#2A2829`, including the Squarespace Code Block, and refined the Good forecast icon.
 
 ### Version 1.10 (23 November 2026)
 

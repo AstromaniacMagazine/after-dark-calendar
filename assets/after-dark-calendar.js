@@ -118,6 +118,9 @@
     mobileScrollFrame: null,
     mobileSnapTimer: null,
     mobileScrollAnimationFrame: null,
+    mobileHeightObserver: null,
+    mobileHeightObserved: null,
+    mobileHeightFrame: null,
     mobileActivationTimer: null,
     mobileNavigationTimer: null,
     mobileNavigationTarget: null,
@@ -225,16 +228,6 @@
   }
 
   function bindEvents() {
-    root.addEventListener("error", event => {
-      const image = event.target;
-      if (!(image instanceof HTMLImageElement) || image.dataset.moonFallback) return;
-      const frame = /\/a005587\/.*\/moon\.(\d+)\.jpg/.exec(image.currentSrc || image.src);
-      if (!frame) return;
-      const day = Object.keys(state.moonData).find(value => Number(state.moonData[value]?.frame) === Number(frame[1]));
-      if (!day) return;
-      image.dataset.moonFallback = "true";
-      image.src = shared.phaseDiagram(state.moonData[day].age);
-    }, true);
     els.themeToggle.addEventListener("click", cycleTheme);
     els.useLocation.addEventListener("click", useBrowserLocation);
     els.manualForm.addEventListener("submit", useManualLocation);
@@ -414,7 +407,9 @@
   function renderHighlights() {
     els.intel.innerHTML = [...state.highlights].sort((left, right) => highlightDay(left) - highlightDay(right)).map((item, index) => `
       <div class="amc-intel-card">
-        <img src="${escapeHtml(item.image || state.media.milkyWay?.src || "")}" alt="${escapeHtml(item.alt || "")}" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" width="64" height="64">
+        ${/lunar eclipse/i.test(item.title || "") || /\/moon\.\d+\.jpg|^data:image\/svg\+xml/.test(item.image || "")
+          ? moonGraphic(item.day, "highlight")
+          : `<img src="${escapeHtml(item.image || state.media.milkyWay?.src || "")}" alt="${escapeHtml(item.alt || "")}" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" width="64" height="64">`}
         <span class="amc-intel-copy">
           <b>${escapeHtml(item.title)}</b>
           <span>${escapeHtml(item.text)}</span>
@@ -471,10 +466,6 @@
       const rowBottom = rowIndex === totalRows - 1;
       const isToday = day === todayDay;
       const isNewMoon = isNewMoonDay(day);
-      const moonSrc = moonImage(day, 216);
-      const moonSource = mobileCarousel && Math.abs(day - state.selectedDay) > 2
-        ? `data-src="${moonSrc}"`
-        : `src="${moonSrc}"`;
       const element = mobileCarousel ? "article" : "button";
       const type = mobileCarousel ? "" : ` type="button"`;
       const current = active ? ` aria-current="date"` : "";
@@ -491,7 +482,7 @@
             </span>
           </span>
           <span class="amc-moon-line">
-            <span class="amc-moon-visual"><img class="amc-moon-img" ${moonSource} alt="" loading="${mobileReady ? "eager" : "lazy"}" fetchpriority="${active ? "high" : "auto"}" decoding="async" width="52" height="52"></span>
+            <span class="amc-moon-visual"${mobileCarousel && !mobileReady ? ` data-moon-unrendered="${day}"` : ""}>${mobileCarousel && !mobileReady ? "" : moonGraphic(day, "day")}</span>
             <span class="amc-moon-copy"><b>${escapeHtml(moon.name)}</b><span>${moon.phase}% lit</span></span>
           </span>
           <span class="amc-dark-line">Astro night: ${durationClock(nightInfo)}</span>
@@ -689,10 +680,26 @@
 
   function syncMobileDayHeight(card) {
     if (!card || !isMobileCarousel()) return;
+    if (state.mobileHeightObserved !== card && "ResizeObserver" in window) {
+      state.mobileHeightObserver?.disconnect();
+      state.mobileHeightObserved = card;
+      state.mobileHeightObserver = new ResizeObserver(() => {
+        if (!card.isConnected || !card.classList.contains("is-mobile-active") || state.mobileHeightFrame) return;
+        state.mobileHeightFrame = window.requestAnimationFrame(() => {
+          state.mobileHeightFrame = null;
+          syncMobileDayHeight(card);
+        });
+      });
+      const content = card.querySelector(".amc-expanded");
+      if (content) state.mobileHeightObserver.observe(content);
+    }
     card.classList.add("is-mobile-measuring");
     const height = Math.ceil(card.getBoundingClientRect().height);
     card.classList.remove("is-mobile-measuring");
-    if (height > 0) root.style.setProperty("--amc-mobile-day-height", `${height}px`);
+    const previousHeight = parseFloat(root.style.getPropertyValue("--amc-mobile-day-height"));
+    if (height > 0 && (!Number.isFinite(previousHeight) || Math.abs(previousHeight - height) > 1)) {
+      root.style.setProperty("--amc-mobile-day-height", `${height}px`);
+    }
   }
 
   function restoreVerticalScroll(scrollTop) {
@@ -881,10 +888,10 @@
 
   function hydrateMobileMoonImages(day) {
     for (let candidate = Math.max(1, day - 2); candidate <= Math.min(state.month.days, day + 2); candidate += 1) {
-      const image = els.grid.querySelector(`.amc-day[data-day="${candidate}"] .amc-moon-img[data-src]`);
-      if (!image) continue;
-      image.src = image.dataset.src;
-      image.removeAttribute("data-src");
+      const visual = els.grid.querySelector(`.amc-day[data-day="${candidate}"] .amc-moon-visual[data-moon-unrendered]`);
+      if (!visual) continue;
+      visual.innerHTML = moonGraphic(candidate, "day");
+      visual.removeAttribute("data-moon-unrendered");
     }
   }
 
@@ -932,10 +939,11 @@
     }
     els.grid.classList.add("is-mobile-programmatic");
     const startedAt = performance.now();
-    const duration = 320;
+    const slides = Math.abs(distance) / Math.max(1, els.grid.clientWidth);
+    const duration = Math.min(900, Math.max(320, 320 + (slides - 1) * 65));
     const step = now => {
       const progress = Math.min(1, (now - startedAt) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = .5 - Math.cos(Math.PI * progress) / 2;
       els.grid.scrollLeft = startLeft + distance * eased;
       if (progress < 1) state.mobileScrollAnimationFrame = window.requestAnimationFrame(step);
       else {
@@ -1294,7 +1302,7 @@
     return `
       <span class="amc-expanded-top">
         <span class="amc-expanded-identity">
-          <span class="amc-expanded-moon-visual"><img src="${moonImage(day, 216)}" alt="" loading="lazy" decoding="async" width="42" height="42"></span>
+          <span class="amc-expanded-moon-visual">${moonGraphic(day, "expanded")}</span>
           <span>
             <strong>${isTodayDay(day) ? "Today, " : ""}${weekday} ${day} ${monthName()} ${state.month.year}</strong>
             <span class="amc-expanded-stat">${escapeHtml(moon.name)}, ${moon.phase}% illuminated</span>
@@ -1454,6 +1462,7 @@
 
   function targetSuggestions(day, events, moon) {
     const seeded = (state.targets[day] || []).filter(isSpecificTarget);
+    const namedMoonEvent = events.some(item => item.type === "moon" && /full moon|supermoon|beaver moon|cold moon|blue moon/i.test(item.title || ""));
     const seasonalPool = seasonalTargetPool(moon);
     const seasonal = rotateTargets(seasonalPool, (day * 3 + state.month.monthIndex) % Math.max(1, seasonalPool.length));
     const seasonalPosition = new Map(seasonal.map((name, index) => [name, index]));
@@ -1464,9 +1473,10 @@
     });
     const fallbacks = fallbackTargetPool(moon);
     const featuredDeepSky = seasonal[0];
-    const darkNightPool = moon.phase <= 15 ? darkNightTargets() : [];
+    const darkNightPool = moon.phase <= 20 ? darkNightTargets() : [];
     const darkNight = rotateTargets(darkNightPool, day + state.month.year).sort((left, right) => targetRank(right, day) - targetRank(left, day));
-    const candidates = uniqueTargetNames([...darkNight, ...seeded, featuredDeepSky, ...rankedSeasonal, ...fallbacks].filter(Boolean));
+    const brightMoon = moon.phase >= 70 ? brightMoonTargets() : [];
+    const candidates = uniqueTargetNames([...(namedMoonEvent ? ["Moon"] : []), ...darkNight, ...brightMoon, ...seeded, featuredDeepSky, ...rankedSeasonal, ...fallbacks].filter(Boolean));
     const selected = [];
     const groups = new Set();
 
@@ -1482,6 +1492,8 @@
       return true;
     };
 
+    if (namedMoonEvent) addTarget("Moon", false, false);
+    darkNight.forEach(name => addTarget(name, false));
     candidates.forEach(name => addTarget(name));
     candidates.forEach(name => addTarget(name, false));
     fallbacks.forEach(name => addTarget(name, false, false));
@@ -1503,8 +1515,8 @@
 
   function darkNightTargets() {
     const byMonth = {
-      0: ["Horsehead Nebula (Barnard 33)", "Rosette Nebula (NGC 2237)"],
-      1: ["Horsehead Nebula (Barnard 33)", "Rosette Nebula (NGC 2237)"],
+      0: ["Triangulum Galaxy (M33)", "Pleiades (M45)", "Horsehead Nebula (Barnard 33)"],
+      1: ["Pleiades (M45)", "Whirlpool Galaxy (M51)", "Horsehead Nebula (Barnard 33)"],
       2: ["Pinwheel Galaxy (M101)", "Whirlpool Galaxy (M51)"],
       3: ["Whirlpool Galaxy (M51)", "Pinwheel Galaxy (M101)"],
       4: ["Pinwheel Galaxy (M101)", "Whirlpool Galaxy (M51)"],
@@ -1513,8 +1525,26 @@
       7: ["Elephant Trunk Nebula (IC 1396A)", "Rho Ophiuchi Cloud Complex"],
       8: ["Elephant Trunk Nebula (IC 1396A)", "Triangulum Galaxy (M33)"],
       9: ["Elephant Trunk Nebula (IC 1396A)", "Triangulum Galaxy (M33)"],
-      10: ["Horsehead Nebula (Barnard 33)", "Triangulum Galaxy (M33)"],
-      11: ["Horsehead Nebula (Barnard 33)", "Triangulum Galaxy (M33)"]
+      10: ["Triangulum Galaxy (M33)", "Pleiades (M45)", "Horsehead Nebula (Barnard 33)"],
+      11: ["Triangulum Galaxy (M33)", "Pleiades (M45)", "Horsehead Nebula (Barnard 33)"]
+    };
+    return byMonth[state.month.monthIndex] || [];
+  }
+
+  function brightMoonTargets() {
+    const byMonth = {
+      0: ["Orion Nebula (M42)", "Rosette Nebula (NGC 2237)", "Jupiter"],
+      1: ["Orion Nebula (M42)", "Rosette Nebula (NGC 2237)", "Jupiter"],
+      2: ["Orion Nebula (M42)", "Jupiter", "Ring Nebula (M57)"],
+      3: ["Ring Nebula (M57)", "Jupiter", "Saturn"],
+      4: ["Ring Nebula (M57)", "Dumbbell Nebula (M27)", "Saturn"],
+      5: ["Lagoon Nebula (M8)", "Omega Nebula (M17)", "Saturn"],
+      6: ["Lagoon Nebula (M8)", "North America Nebula (NGC 7000)", "Saturn"],
+      7: ["North America Nebula (NGC 7000)", "Dumbbell Nebula (M27)", "Saturn"],
+      8: ["North America Nebula (NGC 7000)", "Heart Nebula (IC 1805)", "Saturn"],
+      9: ["Heart Nebula (IC 1805)", "North America Nebula (NGC 7000)", "Saturn"],
+      10: ["Orion Nebula (M42)", "Heart Nebula (IC 1805)", "Jupiter"],
+      11: ["Orion Nebula (M42)", "Rosette Nebula (NGC 2237)", "Jupiter"]
     };
     return byMonth[state.month.monthIndex] || [];
   }
@@ -1663,24 +1693,27 @@
       editorial = [state.articles.deepSky, seasonalBeginnerArticle, state.articles.lightPollution, state.articles.numbers, state.articles.accessories];
       reviews = [state.articles.sqmReview, state.articles.askar80Review, state.articles.sqa55Review, state.articles.atr2600Review];
     } else if (moon.phase >= 70 || (typeSet.has("moon") && moon.phase >= 35)) {
-      editorial = [state.articles.moon, state.articles.artemis, state.articles.lunarLife, state.articles.lunarClock];
+      editorial = [state.articles.moon, state.articles.lunarClock, state.articles.lunarLife, state.articles.artemis];
       reviews = [state.articles.sqmReview, state.articles.monitorReview, state.articles.powerReview, state.articles.zwoReview];
     } else if (typeSet.has("telescope")) {
-      editorial = [state.articles.telescope, state.articles.rubin, state.articles.jamesWebb, state.articles.deepSky];
+      editorial = [state.articles.telescope, state.articles.rubin, state.articles.jamesWebb, state.articles.deepSky, state.articles.earliestGalaxies];
       reviews = [state.articles.seestarS30PlusReview, state.articles.seestarS50ProReview, state.articles.askar103Review, state.articles.ts130Review, state.articles.askar80Review, state.articles.sqa55Review, state.articles.zwoReview];
     } else if (typeSet.has("opposition")) {
       editorial = [state.articles.planetary, state.articles.planetNine, state.articles.marsLife, state.articles.earthLike];
       reviews = [state.articles.asi6200Review, state.articles.atr2600Review, state.articles.ts130Review, state.articles.falconReview];
     } else if (moon.phase < 35) {
-      editorial = [state.articles.deepSky, seasonalBeginnerArticle, state.articles.remoteHosting, state.articles.jamesWebb, state.articles.pixInsight, state.articles.numbers];
+      editorial = [state.articles.deepSky, seasonalBeginnerArticle, state.articles.remoteHosting, state.articles.jamesWebb, state.articles.pixInsight, state.articles.numbers, state.articles.earliestGalaxies, state.articles.darkStars];
       reviews = [state.articles.seestarS30PlusReview, state.articles.seestarS50ProReview, state.articles.asi6200Review, state.articles.atr2600Review, state.articles.sqa55Review, state.articles.askar80Review, state.articles.askar103Review, state.articles.ts130Review, state.articles.falconReview, state.articles.flatPanelReview];
     } else {
-      editorial = [state.articles.numbers, state.articles.deepSky, seasonalBeginnerArticle, state.articles.pixInsight, state.articles.accessories, state.articles.remoteHosting];
+      editorial = [state.articles.numbers, state.articles.deepSky, seasonalBeginnerArticle, state.articles.pixInsight, state.articles.accessories, state.articles.remoteHosting, state.articles.lightPollution, state.articles.earthLike];
       reviews = [state.articles.seestarS30PlusReview, state.articles.seestarS50ProReview, state.articles.wandererBoxReview, state.articles.powerReview, state.articles.flatPanelReview, state.articles.falconReview, state.articles.zwoReview, state.articles.sqmReview];
     }
 
     const editorialPool = uniqueArticles(editorial);
     const reviewPool = uniqueArticles(reviews);
+    if (events.some(item => item.type === "moon" && /full moon|supermoon|beaver moon|cold moon|blue moon/i.test(item.title || ""))) {
+      return uniqueArticles([state.articles.moon, pickArticle(reviewPool, seed)]).slice(0, 2);
+    }
     if (state.monthId === "2026-08" && [10, 11, 12].includes(day)) {
       return uniqueArticles([state.articles.solarEclipse2026, pickArticle(reviewPool, seed)]).slice(0, 2);
     }
@@ -2630,6 +2663,14 @@
     const labels = { light: "Light", dark: "Night", red: "Observatory Red", teal: "Royal Teal" };
     const icons = { light: "themeMoon", dark: "themeRed", red: "themeSun", teal: "themeTeal" };
     root.dataset.theme = safeTheme;
+    if (root.dataset.inline === "true" && root.parentElement?.classList.contains("amc-inline-host")) {
+      const pageBackground = { light: "#E0E0DB", dark: "#2A2829", red: "#080202", teal: "#061719" }[safeTheme];
+      const host = root.parentElement;
+      host.dataset.theme = safeTheme;
+      for (const element of [host, host.closest(".sqs-block-content"), host.closest(".sqs-block-code")]) {
+        element?.style.setProperty("background-color", pageBackground, "important");
+      }
+    }
     els.themeToggle.innerHTML = iconSvg(icons[safeTheme]);
     els.themeToggle.setAttribute("aria-label", `Current theme: ${labels[safeTheme]}. Switch to ${labels[nextTheme]}`);
     els.themeToggle.title = `Switch to ${labels[nextTheme]}`;
@@ -2732,11 +2773,20 @@
     return "Waning Crescent";
   }
 
-  function moonImage(day, size) {
-    if (state.month.year !== 2026) return shared.phaseDiagram(state.moonData[day]?.age || 0);
-    const frame = state.moonData[day]?.frame || 13;
-    const folder = size === 730 ? "730x730_1x1_30p" : "216x216_1x1_30p";
-    return `https://svs.gsfc.nasa.gov/vis/a000000/a005500/a005587/frames/${folder}/moon.${frame}.jpg`;
+  function moonImage() {
+    return assetBase ? new URL("assets/moon-nearside-nasa.jpg", assetBase).href : "assets/moon-nearside-nasa.jpg";
+  }
+
+  function moonGraphic(day, context) {
+    const age = state.moonData[day]?.age || 0;
+    const id = `amc-phase-${state.monthId}-${day}-${context}`;
+    const texture = escapeHtml(moonImage());
+    return `<svg class="amc-moon-img" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs><clipPath id="${id}"><path d="${shared.phasePath(age)}"/></clipPath></defs>
+      <circle cx="50" cy="50" r="48" fill="#14171b"/>
+      <circle cx="50" cy="50" r="48" fill="#d8d3c9" clip-path="url(#${id})"/>
+      <image href="${texture}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet" clip-path="url(#${id})"/>
+    </svg>`;
   }
 
   function isNewMoonDay(day) {
@@ -2860,7 +2910,7 @@
     if (/double cluster|ngc 869|ngc 884/.test(text)) return imageAsset("https://cdn.eso.org/images/screen/b02.jpg", "The Double Cluster in Perseus, ESO/S. Brunier", "ESO/S. Brunier");
     if (/asteroid 9 metis|\bmetis\b/.test(text)) return wikimediaImage("000009-asteroid shape model (9) Metis.png", "Asteroid 9 Metis shape model thumbnail");
     if (/meteor|perseid|aquariid|capricornid|cygnid|aurigid|taurid|leonid|geminid|ursid/.test(text)) return wikimediaImage("Perseid meteor shower.jpg", "Meteor shower thumbnail");
-    if (/moon|lunar|crater/.test(text)) return wikimediaImage("Full Moon Luc Viatour.jpg", "Moon thumbnail");
+    if (/moon|lunar|crater/.test(text)) return { src: moonImage(), alt: "NASA LRO lunar near-side image", credit: "NASA/GSFC/Arizona State University", sourceUrl: "https://science.nasa.gov/resource/lunar-near-side/" };
     if (/venus/.test(text)) return wikimediaImage("Venus-real color.jpg", "Venus thumbnail");
     if (/planet/.test(text)) return wikimediaImage("Solar System true color.jpg", "Planet thumbnail");
     if (/milky way/.test(text)) return wikimediaImage("ESO - Milky Way.jpg", "Milky Way thumbnail");
@@ -3640,7 +3690,7 @@
     const cloud = `<path d="M7 17h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.2-1.7A4.7 4.7 0 0 0 7 17Z"/>`;
     const icons = {
       stars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${smallStars}<path d="M12 13.5 13 16l2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z" fill="currentColor" stroke="none"/></svg>`,
-      cloudThreeStars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${cloud}${smallStars}</svg>`,
+      cloudThreeStars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}><path d="M11 19h8a2.5 2.5 0 0 0 .2-5 3.3 3.3 0 0 0-5.9-1.3A2.8 2.8 0 0 0 11 19Z"/><path d="M5 3.5 5.7 5l1.6.7-1.6.7L5 8l-.7-1.6-1.6-.7L4.3 5Zm6-1 1 2.1 2.1 1-2.1 1-1 2.1-1-2.1-2.1-1 2.1-1Zm7 2.5.7 1.5 1.6.7-1.6.7L18 9.5l-.7-1.6-1.6-.7 1.6-.7ZM5.5 11l.8 1.6 1.7.7-1.7.8-.8 1.6-.8-1.6-1.7-.8 1.7-.7Z" fill="currentColor" stroke="none"/></svg>`,
       cloudTwoStars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${cloud}${star}</svg>`,
       cloudOneStar: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${cloud}<path d="M18 4.5 18.7 6l1.6.7-1.6.7L18 9l-.7-1.6-1.6-.7 1.6-.7Z" fill="currentColor" stroke="none"/></svg>`,
       cloudy: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${cloud}</svg>`,
