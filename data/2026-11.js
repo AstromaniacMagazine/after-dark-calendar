@@ -55,7 +55,7 @@
     { day: 5, title: "Southern Taurids", text: "5 Nov. Slow, bright meteors peak without Moon interference.", image: media.meteor.src, alt: "Meteor shower" },
     { day: 9, title: "New Moon", text: "9 Nov. Prime dark-sky window for galaxies and nebulae.", image: moonImage(9, 216), alt: "New Moon" },
     { day: 17, title: "Leonids", text: "17 Nov. The shower peaks near 23:45 UTC with the first-quarter Moon affecting the evening.", image: media.meteor.src, alt: "Leonid meteor" },
-    { day: 25, title: "Uranus opposition", text: "25 Nov. Uranus is visible throughout the night.", image: media.planets.src, alt: "Uranus" }
+    { day: 25, title: "Uranus opposition", text: "25 Nov. Uranus is visible throughout the night.", image: media.uranus.src, alt: "Uranus photographed by Voyager 2" }
   ];
 
   const targetData = {
@@ -109,7 +109,7 @@
       event("sky", "Moon near the Pleiades", "The Full Moon passes the Pleiades, producing a bright wide-field pairing but washing out the cluster's faint reflection nebulosity.", "Moon-cluster pairing.", ["auditedAlmanac", "inSky"], media.pleiades)
     ],
     25: [
-      event("opposition", "Uranus at opposition", "Uranus lies opposite the Sun at 22:47 UTC, remaining visible throughout the night and reaching its best annual observing geometry.", "A telescope and accurate chart are recommended.", ["auditedAlmanac", "inSky"], media.planets)
+      event("opposition", "Uranus at opposition", "Uranus lies opposite the Sun at 22:47 UTC, remaining visible throughout the night and reaching its best annual observing geometry.", "A telescope and accurate chart are recommended.", ["auditedAlmanac", "inSky"], media.uranus)
     ]
   };
 

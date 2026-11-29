@@ -228,13 +228,13 @@
         trifid: nasaImage("https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2026/04/STScI-01KM5VPG2R1WX1SY7ASDJ9JEV5.jpg?w=900", "https://science.nasa.gov/asset/hubble/trifid-nebula-wide-field-camera-3-image/"),
         comet: nasaImage("https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/07/hartley2_main.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg", "https://science.nasa.gov/solar-system/comets/"),
         pleiades: nasaImage("https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2000/12/STScI-01EVT9S49SBSG3HS70G8GW5PRJ.tif?w=900", "https://science.nasa.gov/asset/hubble/ghostly-reflections-in-the-pleiades/"),
-        saturn: nasaImage("https://svs.gsfc.nasa.gov/vis/a030000/a030300/a030348/saturn_full_disk_PIA06193_print.jpg", "https://svs.gsfc.nasa.gov/30348/"),
+        saturn: nasaImage(window.AMC_SHARED.localAsset("highlight-saturn-nasa.jpg"), "https://images.nasa.gov/details/PIA06193"),
         meteor: nasaImage("https://images-assets.nasa.gov/image/NHQ202508030001/NHQ202508030001~medium.jpg", "https://images.nasa.gov/details/NHQ202508030001"),
         cluster: nasaImage("https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2000/12/STScI-01EVT9S49SBSG3HS70G8GW5PRJ.tif?w=900", "https://science.nasa.gov/asset/hubble/ghostly-reflections-in-the-pleiades/"),
         soyuz: nasaImage("https://images-assets.nasa.gov/image/NHQ201907180037/NHQ201907180037~medium.jpg", "https://images.nasa.gov/details/NHQ201907180037"),
-        spacex40: nasaImage("https://sxcontent9668.azureedge.us/cms-assets/assets/medium_Kuiper_KF_03_vertical_sunset_101225_DSC_9663_desktop_4bcd35ae8f.jpg", "https://www.spacex.com/launches"),
-        spacexVandy: nasaImage("https://sxcontent9668.azureedge.us/cms-assets/assets/medium_Vandy_desktop2_dbaac02989.jpg", "https://www.spacex.com/launches"),
-        transporter: nasaImage("https://sxcontent9668.azureedge.us/cms-assets/assets/medium_20260313_20260313_Starlink_G17_31_Verticals_NPC_00017_DSC_00017_Desktop_645080871a.jpg", "https://www.spacex.com/launches")
+        spacex40: nasaImage(window.AMC_SHARED.localAsset("highlight-launch-nasa.png"), "https://www.nasa.gov/international-space-station/desktop-and-mobile-wallpapers/"),
+        spacexVandy: nasaImage(window.AMC_SHARED.localAsset("highlight-launch-nasa.png"), "https://www.nasa.gov/international-space-station/desktop-and-mobile-wallpapers/"),
+        transporter: nasaImage(window.AMC_SHARED.localAsset("highlight-launch-nasa.png"), "https://www.nasa.gov/international-space-station/desktop-and-mobile-wallpapers/")
       };
 
       const moonData = {
@@ -282,7 +282,7 @@
         { title: "Moon-free dates", text: "14-16 Jul. Lowest Moon interference of the month.", image: moonImage(14, 216), alt: "New Moon" },
         { title: "Astronomical night", text: "Use Current Location to calculate local dark-time windows.", image: media.milkyWay.src, alt: "Milky Way night sky" },
         { title: "Meteor peak", text: "Delta Aquariids peak 31 Jul, overnight 30-31 Jul. Radiant height depends on latitude.", image: media.meteor.src, alt: "Meteor shower" },
-        { title: "July launches", text: "SpaceX missions and Soyuz MS-29 launched on their listed dates.", image: media.spacex40.src, alt: "SpaceX rocket launch" }
+        { title: "July launches", text: "SpaceX missions and Soyuz MS-29 launched on their listed dates.", image: media.spacex40.src, alt: "Illustrative rocket launch" }
       ];
 
       const targetData = {
