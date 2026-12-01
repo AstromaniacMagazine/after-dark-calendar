@@ -2,11 +2,11 @@
 
 Use this current installation. It renders the calendar directly in the Squarespace page, so mobile vertical scrolling is native and no cross-frame gesture forwarding is required.
 
-Replace the entire existing iframe Code Block with:
+Use this Code Block. If the inline calendar is already installed, keep the container and noscript fallback and update only the script URL's version key:
 
 ```html
 <div id="adc-inline-calendar" aria-live="polite"></div>
-<script src="https://astromaniacmagazine.github.io/after-dark-calendar/assets/squarespace-inline.js?v=1.11-20261129a"></script>
+<script src="https://astromaniacmagazine.github.io/after-dark-calendar/assets/squarespace-inline.js?v=1.12-20261201a"></script>
 <noscript><p><a href="https://astromaniacmagazine.github.io/after-dark-calendar/">Open After Dark Calendar</a></p></noscript>
 ```
 

@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.11 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.12 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,12 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.12 (1 December 2026)
+
+- Moved target-image credits and licence links out of the observing cards into a compact, date-aware Sources disclosure while retaining image provenance.
+- Removed the stale hard-coded month preload, prefetches adjacent months on both desktop and mobile, caches location calculations for revisited months, and softens month changes with a reduced-motion-aware animation.
+- Gives the Squarespace Code Block its own subtle contrasting shade in all four themes.
 
 ### Version 1.11 (29 November 2026)
 

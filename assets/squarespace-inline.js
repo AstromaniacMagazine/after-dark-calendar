@@ -6,9 +6,15 @@
   if (!script || !host || host.dataset.amcLoaded === "true") return;
 
   const base = new URL("../", script.src).href;
-  const build = "1.11-20261129a";
+  const build = "1.12-20261201a";
   host.dataset.amcLoaded = "true";
   host.classList.add("amc-inline-host");
+  host.style.opacity = "0";
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) host.style.transition = "opacity .28s ease";
+  let calendarReady = false;
+  let stylesheetReady = Boolean(document.querySelector("link[data-amc-calendar-styles]"));
+  const reveal = () => { if (calendarReady && stylesheetReady) host.style.opacity = "1"; };
+  host.addEventListener("amc:ready", () => { calendarReady = true; reveal(); }, { once: true });
 
   if (!document.querySelector('script[data-amc-calendar-schema]')) {
     const schema = document.createElement("script");
@@ -36,11 +42,12 @@
     styles.rel = "stylesheet";
     styles.href = `${base}assets/after-dark-calendar.css?v=${build}`;
     styles.dataset.amcCalendarStyles = "calendar";
+    styles.onload = styles.onerror = () => { stylesheetReady = true; reveal(); };
     document.head.appendChild(styles);
   }
 
   host.innerHTML = `
-    <section class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.11" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
+    <section class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.12" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
       <div class="amc-print-brand" aria-hidden="true">
         <img class="amc-print-logo" src="${base}assets/astromaniac-logo.webp" alt="">
         <div><strong>After Dark Calendar</strong><span>by Astromaniac Magazine</span></div>
@@ -50,7 +57,7 @@
       <header class="amc-top">
         <div class="amc-brand-lockup">
           <img class="amc-brand-logo" src="${base}assets/astromaniac-logo.webp" alt="" width="56" height="56" loading="eager" decoding="async">
-          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.11">1.11</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
+          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.12">1.12</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
         </div>
 
         <div class="amc-month-strip">
@@ -105,11 +112,11 @@
           <summary><span>Sources and logs</span><span class="amc-summary-actions"><a class="amc-manual-link" href="https://www.astromaniacmagazine.com/articles/after-dark-calendar-an-all-in-one-astrophotography-planner" target="_blank" rel="noopener noreferrer">User manual</a><a class="amc-feedback-link" href="https://www.astromaniacmagazine.com/contact" target="_blank" rel="noopener noreferrer">Suggestions or feedback?</a></span></summary>
           <ul class="amc-source-list" id="amc-source-list"></ul>
           <div class="amc-version-panel">
-            <h3>Current version: 1.11</h3>
+            <h3>Current version: 1.12</h3>
             <ul class="amc-version-list">
+              <li><b>1.12:</b> cleans target image cards, softens month changes, improves loading and gives the embed a contrasting theme shade.</li>
               <li><b>1.11:</b> restores detailed Moon imagery and monthly highlights, improves mobile transitions and spacing, and broadens observing and reading suggestions.</li>
               <li><b>1.10:</b> refines mobile day navigation and chart spacing, limits forecasts to covered dates, and refreshes winter events and reading.</li>
-              <li><b>1.0:</b> improves image reliability, location privacy and first-load stability; rechecks sky events and observing recommendations.</li>
             </ul>
             <section class="amc-privacy" aria-labelledby="amc-privacy-title">
               <h3 id="amc-privacy-title">Location and privacy</h3>
@@ -162,6 +169,7 @@
     } catch (error) {
       console.error("After Dark Calendar failed to initialise", error);
       host.innerHTML = `<p role="alert">After Dark Calendar could not load. <a href="https://astromaniacmagazine.github.io/after-dark-calendar/">Open the calendar directly</a>.</p>`;
+      host.style.opacity = "1";
     }
   })();
 })();

@@ -114,7 +114,6 @@
     locationMatches: [],
     locationSearchTimer: null,
     locationSearchId: 0,
-    monthTransitionTimer: null,
     mobileScrollFrame: null,
     mobileSnapTimer: null,
     mobileScrollAnimationFrame: null,
@@ -125,6 +124,8 @@
     mobileNavigationTimer: null,
     mobileNavigationTarget: null,
     mobileMonthTransition: false,
+    monthAnimations: [],
+    monthLocationCache: new Map(),
     mobileRailFrame: null,
     mobileRailTimer: null,
     mobileRailSyncing: false,
@@ -296,7 +297,8 @@
     state.sky = {};
     if (state.hasLocation) recalculateLocationData();
     renderAll();
-    if (!options.mobileContinuity) animateMonthChange(options.direction || 0);
+    animateMonthChange(options.direction || 0);
+    preloadAdjacentMonths();
   }
 
   function setMonthData(data, fallbackId) {
@@ -373,16 +375,15 @@
   }
 
   function animateMonthChange(direction) {
-    if (!direction) return;
-    if (state.monthTransitionTimer) window.clearTimeout(state.monthTransitionTimer);
-    root.style.setProperty("--month-shift", `${direction < 0 ? "-" : ""}8px`);
-    root.classList.remove("is-month-entering");
-    void root.offsetWidth;
-    root.classList.add("is-month-entering");
-    state.monthTransitionTimer = window.setTimeout(() => {
-      root.classList.remove("is-month-entering");
-      state.monthTransitionTimer = null;
-    }, 500);
+    state.monthAnimations.forEach(animation => animation.cancel());
+    state.monthAnimations = [];
+    if (!direction || window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof root.animate !== "function") return;
+    const shift = direction < 0 ? -8 : 8;
+    const sections = [root.querySelector(".amc-intel-strip"), root.querySelector(".amc-calendar-wrap"), els.detail, els.recommendations];
+    state.monthAnimations = sections.filter(Boolean).map(element => element.animate(
+      [{ opacity: .72, transform: `translateX(${shift}px)` }, { opacity: 1, transform: "translateX(0)" }],
+      { duration: 360, easing: "cubic-bezier(.22,.82,.24,1)" }
+    ));
   }
 
   function renderMonthHeader() {
@@ -423,6 +424,27 @@
     els.sources.innerHTML = Object.values(sourceList).filter(Boolean).map(source => `
       <li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.label)}</a></li>
     `).join("");
+  }
+
+  function renderImageSources(container) {
+    let disclosure = root.querySelector(".amc-image-sources");
+    if (!disclosure) {
+      disclosure = document.createElement("details");
+      disclosure.className = "amc-image-sources";
+      els.sources.insertAdjacentElement("afterend", disclosure);
+    }
+    const images = [...container.querySelectorAll(".amc-target-card[data-image-source][data-image-credit]")]
+      .filter(card => card.dataset.imageSource && card.dataset.imageCredit);
+    disclosure.innerHTML = `<summary>Image sources for this date</summary><ul>${images.map(card => {
+      const license = card.dataset.imageLicense || "See source terms";
+      const cc = /^CC (BY-SA|BY) ([\d.]+)$/.exec(license);
+      const licenseUrl = cc ? `https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/`
+        : license === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "";
+      const licenseText = licenseUrl
+        ? `<a href="${licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(license)}</a>`
+        : escapeHtml(license);
+      return `<li>${escapeHtml(card.dataset.targetName)}: <a href="${escapeHtml(card.dataset.imageSource)}" target="_blank" rel="noopener noreferrer">${escapeHtml(card.dataset.imageCredit)}</a> · ${licenseText}</li>`;
+    }).join("")}</ul>`;
   }
 
   function highlightDay(item) {
@@ -514,7 +536,6 @@
     if (mobileCarousel) {
       hydrateMobileMoonImages(state.selectedDay);
       updateMobileDayNavigation(false);
-      preloadAdjacentMonths();
       window.requestAnimationFrame(() => {
         state.mobileNavigationTarget = state.selectedDay;
         centreMobileDay(state.selectedDay, false);
@@ -642,6 +663,7 @@
     state.expandedDay = day;
     hydrateMobileMoonImages(day);
     if (!next.classList.contains("is-mobile-ready")) populateMobileDay(next, day);
+    renderImageSources(next);
     next.classList.add("is-mobile-active");
     next.setAttribute("aria-current", "date");
     next.setAttribute("aria-expanded", "true");
@@ -1019,7 +1041,7 @@
       const month = data.MONTH || data.month || {};
       const monthDays = Number(month.days || daysInMonth(month.year, month.monthIndex));
       const selectedDay = Number.isFinite(Number(targetDay)) ? clamp(Number(targetDay), 1, monthDays) : direction > 0 ? 1 : monthDays;
-      await showMonth(entry.id, { selectedDay, direction, mobileContinuity: true });
+      await showMonth(entry.id, { selectedDay, direction });
       restoreVerticalScroll(verticalScroll);
       window.requestAnimationFrame(() => {
         centreMobileDay(selectedDay, false);
@@ -1415,6 +1437,7 @@
 
   function renderRecommendations() {
     els.recommendations.innerHTML = recommendationsMarkup(state.selectedDay);
+    renderImageSources(els.recommendations);
     lockCalendarRow();
     scheduleForecastFit();
   }
@@ -1653,17 +1676,11 @@
   }
 
   function targetCard(target, index = 0) {
-    const license = target.image.license || "";
-    const ccLicense = /^CC (BY-SA|BY) ([\d.]+)$/.exec(license);
-    const licenseUrl = ccLicense
-      ? `https://creativecommons.org/licenses/${ccLicense[1].toLowerCase()}/${ccLicense[2]}/`
-      : license === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "";
-    return `<li class="amc-target-card">
+    return `<li class="amc-target-card" data-target-name="${escapeHtml(target.name)}" data-image-source="${escapeHtml(target.image.sourceUrl || "")}" data-image-credit="${escapeHtml(target.image.credit || "")}" data-image-license="${escapeHtml(target.image.license || "")}">
       <img src="${escapeHtml(target.image.src)}" alt="${escapeHtml(target.image.alt)}" loading="${isMobileCarousel() && index < 2 ? "eager" : "lazy"}" fetchpriority="${isMobileCarousel() && index === 0 ? "high" : "auto"}" decoding="async" ${target.image.src.includes("wikimedia.org") ? 'crossorigin="anonymous"' : ""} referrerpolicy="no-referrer" width="82" height="82">
       <span class="amc-target-copy">
         <span class="amc-target-type">${escapeHtml(target.type)}</span>
         <span class="amc-target-name">${escapeHtml(target.name)}</span>
-        ${target.image.credit ? `<small class="amc-target-credit">Image: ${target.image.sourceUrl ? `<a href="${escapeHtml(target.image.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(target.image.credit)}</a>` : escapeHtml(target.image.credit)}${license ? ` · ${licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(license)}</a>` : escapeHtml(license)}` : ""}</small>` : ""}
       </span>
       <span class="amc-target-facts">
         <span><em>Highest point</em><strong>${escapeHtml(target.best)}</strong></span>
@@ -1979,6 +1996,13 @@
   function recalculateLocationData() {
     if (!state.hasLocation || !state.month) return;
     state.targetObservationCache.clear();
+    const cacheKey = `${state.monthId}:${state.lat.toFixed(3)}:${state.lon.toFixed(3)}:${state.timeZone}`;
+    const cached = state.monthLocationCache.get(cacheKey);
+    if (cached) {
+      state.night = cached.night;
+      state.sky = cached.sky;
+      return;
+    }
     const night = {};
     const sky = {};
     for (let day = 1; day <= state.month.days; day += 1) {
@@ -1987,6 +2011,8 @@
     }
     state.night = night;
     state.sky = sky;
+    state.monthLocationCache.set(cacheKey, { night, sky });
+    if (state.monthLocationCache.size > 6) state.monthLocationCache.delete(state.monthLocationCache.keys().next().value);
   }
 
   async function updateWeather(force = false) {
@@ -2664,7 +2690,7 @@
     const icons = { light: "themeMoon", dark: "themeRed", red: "themeSun", teal: "themeTeal" };
     root.dataset.theme = safeTheme;
     if (root.dataset.inline === "true" && root.parentElement?.classList.contains("amc-inline-host")) {
-      const pageBackground = { light: "#E0E0DB", dark: "#2A2829", red: "#080202", teal: "#061719" }[safeTheme];
+      const pageBackground = { light: "#D4D4CF", dark: "#211F20", red: "#120606", teal: "#0A2022" }[safeTheme];
       const host = root.parentElement;
       host.dataset.theme = safeTheme;
       for (const element of [host, host.closest(".sqs-block-content"), host.closest(".sqs-block-code")]) {

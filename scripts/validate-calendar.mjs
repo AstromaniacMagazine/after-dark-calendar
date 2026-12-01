@@ -262,7 +262,10 @@ if (metaDescription.length < 120 || metaDescription.length > 400) fail(`Meta des
 if (/3-night/i.test(metaDescription)) fail("Meta description still claims a 3-night forecast.");
 const preloadedMonthPath = html.match(/<script[^>]+src="(data\/\d{4}-\d{2}\.js)(?:\?[^\"]*)?"/i)?.[1];
 const defaultMonth = manifest.find(entry => entry.path === preloadedMonthPath);
-if (!defaultMonth) fail("index.html does not preload a supported calendar month.");
+if (preloadedMonthPath && !defaultMonth) fail("index.html preloads an unsupported calendar month.");
+if (!preloadedMonthPath && (!html.includes("data/month-manifest.js") || !read("assets/after-dark-calendar.js").includes("await showMonth(defaultMonthId())"))) {
+  fail("index.html must load the supported current month dynamically.");
+}
 if (!html.includes('<link rel="canonical" href="https://www.astromaniacmagazine.com/after-dark-calendar">')) fail("index.html canonical URL is missing or incorrect.");
 if (!html.includes("assets/after-dark-calendar-social.png")) fail("index.html does not reference the social-sharing image.");
 if (!fs.existsSync(path.join(rootDir, "assets", "after-dark-calendar-social.png"))) fail("The social-sharing image is missing.");
