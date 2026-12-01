@@ -43,6 +43,8 @@ try {
  result.monthsChecked=ids.length;
  await page.goto('http://127.0.0.1:4175/?snapshot=1&month=2026-12', { waitUntil: 'domcontentloaded' });
  await page.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar')?.dataset.month==='2026-12');
+ assert.equal(await page.locator('#amc-recommendations .amc-target-credit').count(),0,'Target cards must have no visible credit line');
+ assert.equal(await page.locator('.amc-image-sources li').count(),await page.locator('#amc-recommendations .amc-target-card').count(),'Every desktop target image needs a source record');
  const reading={editorial:new Set(),reviews:new Set()};
  for(let day=1;day<=31;day++){
   await page.evaluate(day=>document.querySelector(`.amc-day[data-day="${day}"]`).click(),day);
@@ -78,6 +80,14 @@ try {
  await mp.clock.install({time:new Date('2027-01-01T12:00:00Z')});
  await mp.goto('http://127.0.0.1:4175/inline', { waitUntil: 'domcontentloaded' });
  await mp.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar')?.dataset.ready==='true');
+ await mp.waitForFunction(()=>[...document.styleSheets].some(sheet=>sheet.href?.includes('after-dark-calendar.css')));
+ assert.equal(await mp.locator('.amc-target-credit').count(),0,'Inline target cards must have no visible credit line');
+ assert.equal(await mp.locator('.amc-image-sources li').count(),await mp.locator('.amc-day.is-mobile-active .amc-target-card').count(),'Every mobile target image needs a source record');
+ const themeBackgrounds={light:'rgb(212, 212, 207)',dark:'rgb(33, 31, 32)',red:'rgb(18, 6, 6)',teal:'rgb(10, 32, 34)'};
+ for(const [theme,background] of Object.entries(themeBackgrounds)){
+  while(await mp.locator('#amc-after-dark-calendar').getAttribute('data-theme')!==theme)await mp.locator('#amc-theme-toggle').click();
+  assert.equal(await mp.locator('.amc-inline-host').evaluate(el=>getComputedStyle(el).backgroundColor),background,`${theme} Code Block background`);
+ }
  assert.equal(await mp.locator('#amc-after-dark-calendar').getAttribute('data-month'),'2027-01','Inline loader must open current year');
  assert.equal(await mp.locator('.amc-day.is-mobile-active').getAttribute('data-day'),'1');
  // The adjacent-year date rail must transition both directions without a page reload.

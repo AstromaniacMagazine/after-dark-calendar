@@ -81,6 +81,11 @@
   }
 
   const sources = {
+    nasaMediaUsage: {
+      label: "NASA image use guidance",
+      url: "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      note: "NASA-origin imagery is generally not subject to US copyright; individual source pages and third-party credits still govern specific images. Target image sources and licences are linked under Sources and logs."
+    },
     nasaSvs: {
       label: "NASA SVS 2026 Moon Phase and Libration",
       url: "https://svs.gsfc.nasa.gov/5587/",
