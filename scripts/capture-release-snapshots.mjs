@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -112,6 +113,16 @@ try {
     await day.click();
     await page.waitForTimeout(220);
   }
+  if (process.argv.includes("--compare")) {
+    await page.locator(".amc-detail .amc-choose-targets").click();
+    for (const name of ["Orion Nebula", "Andromeda Galaxy"]) {
+      await page.locator(".amc-picker-options label").filter({ hasText: name }).locator("input").check();
+    }
+    await page.locator(".amc-picker-top button").click();
+  }
+  if (await page.locator(".amc-target-card").filter({ hasText: "[object Object]" }).count()) {
+    throw new Error("A target card has no printable name.");
+  }
   await settleImages(page);
 
   for (const theme of ["light", "dark", "red", "teal"]) {
@@ -123,8 +134,7 @@ try {
 
     const filename = `ADC_${theme.toUpperCase()}_${version}.png`;
     const outputPath = path.join(outputDir, filename);
-    await page.screenshot({
-      path: outputPath,
+    const png = await page.screenshot({
       type: "png",
       fullPage: true,
       animations: "disabled",
@@ -132,12 +142,20 @@ try {
       scale: "device"
     });
 
-    const file = await fs.readFile(outputPath);
+    // Verify the complete PNG after writing, including on streamed network drives.
+    let file;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      writeFileSync(outputPath, png, { flush: true });
+      file = readFileSync(outputPath);
+      if (file.equals(png)) break;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    if (!file.equals(png)) throw new Error("Incomplete snapshot write: " + filename);
     const signature = file.subarray(0, 8).toString("hex");
     const ihdr = file.subarray(12, 16).toString("ascii");
     const width = file.readUInt32BE(16);
     const height = file.readUInt32BE(20);
-    if (signature !== "89504e470d0a1a0a" || ihdr !== "IHDR" || width < 1 || height < 1) {
+    if (file.subarray(-8).toString("hex") !== "49454e44ae426082" || signature !== "89504e470d0a1a0a" || ihdr !== "IHDR" || width < 1 || height < 1) {
       throw new Error(`${filename} is not a valid PNG.`);
     }
     results.push({

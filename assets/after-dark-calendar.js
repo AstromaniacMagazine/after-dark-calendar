@@ -95,6 +95,7 @@
     highlights: [],
     events: {},
     targets: {},
+    chartTargets: [],
     selectedDay: 1,
     expandedDay: null,
     hasLocation: false,
@@ -204,6 +205,12 @@
     { match: /comet/i, name: "Comet", type: "Comet", size: "variable coma" }
   ];
 
+  const chartCatalogue = targetCatalogue
+    .filter(target => Number.isFinite(target.ra) && /nebula|galaxy|cluster|remnant/i.test(target.type))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const targetTracks = new WeakMap();
+  let closePicker = null;
+
   boot();
 
   async function boot() {
@@ -237,6 +244,8 @@
     els.manualInput.addEventListener("click", showLocationHistory);
     els.manualInput.addEventListener("keydown", handleLocationKeys);
     root.addEventListener("click", event => {
+      const trigger = event.target.closest(".amc-choose-targets");
+      if (trigger) openTargetPicker(trigger);
       if (event.target.closest(".amc-chart-location-action")) els.manualInput.focus();
     });
     els.locationResults?.addEventListener("keydown", handleLocationKeys);
@@ -493,7 +502,7 @@
       const current = active ? ` aria-current="date"` : "";
       const mobileAttributes = mobileCarousel ? ` role="group" tabindex="${active ? "0" : "-1"}"` : "";
       html.push(`
-        <${element}${type}${mobileAttributes} class="amc-day ${css}${rowEnd ? " is-row-end" : ""}${rowTail ? " is-row-tail" : ""}${rowBottom ? " is-row-bottom" : ""}${isToday ? " is-today" : ""}${isNewMoon ? " is-new-moon" : ""}${observing ? " has-observing" : ""}${hasMajorEvent ? " is-major-event" : ""}${mobileReady ? " is-mobile-ready" : ""}${active ? " is-mobile-active" : ""}" data-day="${day}" aria-expanded="${expanded}"${current} aria-label="${isToday ? "Today, " : ""}${weekdayShort} ${day} ${monthTitle()}, ${moon.name}, ${moon.phase}% lit, astro night ${durationClock(nightInfo)}${observingSummary}">
+        <${element}${type}${mobileAttributes} class="amc-day ${css}${holidayClass(day)}${rowEnd ? " is-row-end" : ""}${rowTail ? " is-row-tail" : ""}${rowBottom ? " is-row-bottom" : ""}${isToday ? " is-today" : ""}${isNewMoon ? " is-new-moon" : ""}${observing ? " has-observing" : ""}${hasMajorEvent ? " is-major-event" : ""}${mobileReady ? " is-mobile-ready" : ""}${active ? " is-mobile-active" : ""}" data-day="${day}" aria-expanded="${expanded}"${current} aria-label="${isToday ? "Today, " : ""}${weekdayShort} ${day} ${monthTitle()}, ${moon.name}, ${moon.phase}% lit, astro night ${durationClock(nightInfo)}${observingSummary}">
           ${dayObservingBar(observing)}
           <span class="amc-date">
             <strong>${day}</strong>
@@ -1318,6 +1327,11 @@
     state.embedMomentumFrame = window.requestAnimationFrame(step);
   }
 
+  function holidayClass(day) {
+    if (day === 25 && ["2026-12", "2027-12"].includes(state.monthId)) return " amc-christmas";
+    return day === 1 && state.monthId === "2027-01" ? " amc-new-year" : "";
+  }
+
   function expandedDay(day, weekday, moon, events, primary, includeRecommendations = false) {
     const nightInfo = state.hasLocation ? state.night[day] || noDark() : locationNeeded();
     const skyInfo = state.hasLocation ? state.sky[day] : null;
@@ -1346,7 +1360,7 @@
       </span>
       <span class="amc-cell-mobile-extra">
         ${events.length ? `<span class="amc-expanded-event-list">${events.map(expandedEventItem).join("")}</span>` : ""}
-        ${moonChart(skyInfo, nightInfo, true)}
+        ${isMobileCarousel() ? moonChart(skyInfo, nightInfo, true, day) : ""}
         ${cellWeatherPanel(day)}
         ${includeRecommendations ? `<span class="amc-mobile-recommendations">${recommendationsMarkup(day)}</span>` : ""}
       </span>
@@ -1420,7 +1434,7 @@
         <h2 class="amc-detail-title">Events on this date</h2>
         ${events.length ? `<ul class="amc-event-list">${events.map(eventItem).join("")}</ul>` : `<p class="amc-no-events">No major astronomical events listed for this date.</p>`}
         </div>
-        ${moonChart(skyInfo, nightInfo, false)}
+        ${moonChart(skyInfo, nightInfo, false, day)}
         ${weatherPanel()}
       </div>
     `;
@@ -1599,7 +1613,7 @@
   }
 
   function isSpecificTarget(name) {
-    return !/^(bright clusters|bright meteors|meteor watch|late-summer meteors|dark sky|twilight sky|twilight planets|moon-free morning sky|southern galaxy target|lunar disc|craters?)$/i.test(String(name).trim());
+    return typeof name === "string" && name.trim() && !/^(bright clusters|bright meteors|meteor watch|late-summer meteors|dark sky|twilight sky|twilight planets|moon-free morning sky|southern galaxy target|lunar disc|craters?)$/i.test(String(name).trim());
   }
 
   function uniqueTargetNames(names) {
@@ -1750,18 +1764,184 @@
     </a>`;
   }
 
-  function moonChart(skyInfo, nightInfo, compact) {
+  // The chart and Tonight cards use the same J2000 catalogue and refraction model.
+  function targetEquator(target, date) {
+    const A = window.Astronomy;
+    const vector = A.VectorFromSphere(new A.Spherical(target.dec, target.ra * 15, 1), date);
+    return A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(date), vector));
+  }
+
+  function targetSegments(timeline, target) {
+    if (!targetTracks.has(timeline)) targetTracks.set(timeline, new Map());
+    const tracks = targetTracks.get(timeline);
+    if (tracks.has(target)) return tracks.get(target);
+    const A = window.Astronomy;
+    const observer = new A.Observer(state.lat, state.lon, 0);
+    const { startMs, endMs } = timeline;
+    const eq = targetEquator(target, new Date((startMs + endMs) / 2));
+    const samples = Array.from({ length: chartSampleCount + 1 }, (_, step) => {
+      const fraction = step / chartSampleCount;
+      const date = new Date(startMs + fraction * (endMs - startMs));
+      const altitude = A.Horizon(date, observer, eq.ra, eq.dec, "normal").altitude;
+      return { hour: fraction * chartDurationHours, altitude };
+    });
+    const segments = visibleSegments(samples);
+    tracks.set(target, segments);
+    return segments;
+  }
+
+  function chartSeries(timeline) {
+    const series = [{ name: "Moon", colour: "#13b8ad", dash: "", segments: timeline.moonSegments }];
+    state.chartTargets.forEach((target, i) => series.push({
+      name: target.name, colour: i ? "#dc143c" : "#f68b21", dash: i ? "2 5" : "8 5",
+      segments: targetSegments(timeline, target)
+    }));
+    return series;
+  }
+
+  function chartGraphic(timeline, compact) {
+    const series = chartSeries(timeline);
+    const legend = series.length > 1 || !series[0].segments.length
+      ? `<span class="amc-chart-key">${series.map(line =>
+        `<span><i style="--track:${line.colour}" aria-hidden="true"></i>${escapeHtml(line.name)}${line.segments.length ? "" : " · below horizon"}</span>`
+      ).join("")}</span>` : "";
+    return moonAltitudeSvg(timeline, compact, series) + legend;
+  }
+
+  function pickerLabel() {
+    return `Targets${state.chartTargets.length ? " " + state.chartTargets.length + "/2" : ""} ▾`;
+  }
+
+  function moonChart(skyInfo, nightInfo, compact, day) {
+    const title = `<div class="amc-chart-head"><h3>Moon &amp; Target Altitude</h3>
+      <button type="button" class="amc-choose-targets" aria-expanded="false" aria-label="Choose up to two deep-sky targets">${pickerLabel()}</button></div>`;
+    const start = `<section class="amc-chart" data-chart-day="${day}" data-compact="${compact}">${title}`;
     if (!state.hasLocation) {
-      return `<section class="amc-chart"><h3>Moon Altitude & Darkness</h3><span class="amc-chart-location-prompt"><button type="button" class="amc-chart-location-action">Set your location to unlock this chart</button><span>Use Current Location or enter a city above to calculate Moon altitude and darkness for your night.</span></span></section>`;
+      return `${start}<span class="amc-chart-location-prompt"><button type="button" class="amc-chart-location-action">Set your location to unlock this chart</button><span>Enter a city or use your current location to see local altitude curves and darkness.</span></span></section>`;
     }
-    if (!skyInfo?.timeline) {
-      return `<section class="amc-chart"><h3>Moon Altitude & Darkness</h3><span class="amc-weather-note">Chart unavailable for this location.</span></section>`;
+    if (!skyInfo?.timeline) return `${start}<span class="amc-weather-note">Chart unavailable for this location.</span></section>`;
+    return `${start}<div class="amc-chart-graphic">${chartGraphic(skyInfo.timeline, compact)}</div>
+      ${chartNightLabels(nightInfo)}</section>`;
+  }
+
+  function refreshChartTargets() {
+    root.querySelectorAll(".amc-chart[data-chart-day]").forEach(chart => {
+      chart.querySelector(".amc-choose-targets").textContent = pickerLabel();
+      const graphic = chart.querySelector(".amc-chart-graphic");
+      const timeline = state.sky[chart.dataset.chartDay]?.timeline;
+      if (graphic && timeline) graphic.innerHTML = chartGraphic(timeline, chart.dataset.compact === "true");
+    });
+    syncMobileDayHeight(els.grid.querySelector(".amc-day.is-mobile-active"));
+    scheduleForecastFit();
+    scheduleEmbedResize();
+  }
+
+  function openTargetPicker(trigger) {
+    if (closePicker) {
+      const same = trigger.getAttribute("aria-expanded") === "true";
+      closePicker();
+      if (same) return;
     }
-    return `<section class="amc-chart">
-      <h3>Moon Altitude & Darkness</h3>
-      ${moonAltitudeSvg(skyInfo.timeline, compact)}
-      ${chartNightLabels(nightInfo)}
-    </section>`;
+    const panel = document.createElement("div");
+    panel.className = "amc-target-picker";
+    panel.id = "amc-target-picker";
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "Deep-sky targets");
+    panel.innerHTML = `<div class="amc-picker-top"><strong>Deep-sky targets</strong><button type="button">Done</button></div>
+      <input type="search" aria-label="Find a target" placeholder="Search name or catalogue ID" autocomplete="off">
+      <span role="status"></span><div class="amc-picker-options"></div>`;
+    root.append(panel);
+    // Use the top layer so the carousel and the host page cannot crop the list.
+    if (panel.showPopover) {
+      panel.setAttribute("popover", "manual");
+      panel.showPopover();
+    }
+    trigger.setAttribute("aria-expanded", "true");
+    trigger.setAttribute("aria-controls", panel.id);
+    const search = panel.querySelector("input");
+    const done = panel.querySelector("button");
+    const list = panel.querySelector(".amc-picker-options");
+    const status = panel.querySelector("[role=status]");
+    const normalise = str => str.toLowerCase().replace(/messier/g, "m").replace(/[^a-z0-9]/g, "");
+    function options() {
+      const chosen = state.chartTargets;
+      const query = normalise(search.value);
+      const remaining = chartCatalogue.filter(t => !chosen.includes(t) && normalise(t.name + " " + t.type).includes(query));
+      status.textContent = chosen.length === 2 ? "Two selected. Untick one to swap it."
+        : !remaining.length && query ? "No other matches." : "Choose up to two. Times are local.";
+      list.innerHTML = [...chosen, ...remaining].map(target => {
+        const index = chosen.indexOf(target);
+        return `<label><input type="checkbox" value="${chartCatalogue.indexOf(target)}"${index >= 0 ? " checked" : chosen.length === 2 ? " disabled" : ""}>
+          <span>${escapeHtml(target.name)}<small>${escapeHtml(target.type)}</small></span></label>`;
+      }).join("");
+      list.scrollTop = 0;
+    }
+    function position() {
+      if (!trigger.isConnected || !trigger.getClientRects().length) return closePicker?.();
+      const rect = trigger.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop || 0;
+      const bottom = top + (viewport?.height || innerHeight);
+      if (rect.bottom < top || rect.top > bottom) return closePicker?.();
+      const below = bottom - rect.bottom - 14;
+      const above = rect.top - top - 14;
+      const down = below >= 300 || below >= above;
+      const space = Math.max(180, down ? below : above);
+      panel.style.maxHeight = Math.min(space, 396) + "px";
+      panel.style.left = Math.max(8, Math.min(rect.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(top + 6, Math.min(bottom - panel.offsetHeight - 6, down ? rect.bottom + 5 : rect.top - panel.offsetHeight - 5)) + "px";
+    }
+    function dismiss(event) {
+      if (!panel.contains(event.target) && !trigger.contains(event.target)) closePicker?.();
+    }
+    function escape(event) {
+      if (event.key === "Escape") closePicker?.(true);
+    }
+    function follow(event) {
+      if (!panel.contains(event.target)) position();
+    }
+    const observer = new MutationObserver(() => {
+      if (!trigger.isConnected) closePicker?.();
+    });
+    observer.observe(trigger.closest(".amc-day") ? els.grid : els.detail, { childList: true, subtree: true });
+    closePicker = (restore = false) => {
+      observer.disconnect();
+      document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("scroll", follow, true);
+      window.removeEventListener("resize", position);
+      window.visualViewport?.removeEventListener("resize", position);
+      panel.remove();
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.removeAttribute("aria-controls");
+      closePicker = null;
+      if (restore) trigger.focus({ preventScroll: true });
+    };
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", position);
+    window.visualViewport?.addEventListener("resize", position);
+    done.onclick = () => closePicker(true);
+    search.oninput = () => { options(); position(); };
+    list.onchange = event => {
+      const target = chartCatalogue[Number(event.target.value)];
+      if (!target) return;
+      const chosen = state.chartTargets.filter(t => t !== target);
+      if (event.target.checked && chosen.length < 2) chosen.push(target);
+      state.chartTargets = chosen;
+      search.value = "";
+      options();
+      refreshChartTargets();
+      position();
+      const next = list.querySelector("input:checked") || done;
+      next.focus({ preventScroll: true });
+    };
+    options();
+    position();
+    (matchMedia("(pointer: coarse)").matches ? done : search).focus({ preventScroll: true });
   }
 
   function chartNightLabels(nightInfo) {
@@ -1784,14 +1964,17 @@
     </span>`;
   }
 
-  function moonAltitudeSvg(timeline, compact) {
-    const maxAltitude = 85;
+  function moonAltitudeSvg(timeline, compact, series) {
+    const maxAltitude = 90;
     const chart = { x: compact ? 26 : 30, y: compact ? 8 : 10, width: compact ? 300 : 326, height: compact ? 130 : 174 };
     const viewWidth = compact ? 332 : 360;
     const viewHeight = compact ? 176 : 224;
-    const tickStep = 2;
-    const hours = Array.from({ length: (chartDurationHours / tickStep) + 1 }, (_, i) => (chartStartHour + (i * tickStep)) % 24);
-    const yTicks = compact ? [0, 40, 85] : [0, 25, 50, 75, 85];
+    // Use elapsed time for spacing, local clock time for labels on DST nights.
+    const elapsed = (timeline.endMs - timeline.startMs) / 3600000;
+    const hours = [0];
+    for (let h = 2; h < elapsed - 1.2; h += 2) hours.push(h);
+    hours.push(elapsed);
+    const yTicks = compact ? [0, 30, 60, 90] : [0, 15, 30, 45, 60, 75, 90];
     const bands = timeline.bands.map(band => {
       const x = chart.x + (band.startHour / chartDurationHours) * chart.width;
       const width = ((band.endHour - band.startHour) / chartDurationHours) * chart.width;
@@ -1809,18 +1992,19 @@
       return `<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${fontSize}" font-weight="600">${label}</text>`;
     }).join("");
     const hourTicks = hours.map((hour, index) => {
-      const x = chart.x + ((index * tickStep) / chartDurationHours) * chart.width;
-      return `<g><line x1="${x}" x2="${x}" y1="${chart.y}" y2="${chart.y + chart.height}" stroke="rgba(22,25,29,.12)"/><text x="${x}" y="${chart.y + chart.height + (compact ? 16 : 18)}" text-anchor="middle" fill="currentColor" font-size="${compact ? 9.4 : 10.5}" font-weight="600">${String(hour).padStart(2, "0")}</text></g>`;
+      const x = chart.x + (hour / elapsed) * chart.width;
+      const time = formatTime(new Date(timeline.startMs + hour * 3600000)).replace(/:00$/, "");
+      const anchor = index === hours.length - 1 ? "end" : "middle";
+      return `<g><line x1="${x}" x2="${x}" y1="${chart.y}" y2="${chart.y + chart.height}" stroke="rgba(22,25,29,.12)"/><text x="${x}" y="${chart.y + chart.height + (compact ? 16 : 18)}" text-anchor="${anchor}" fill="currentColor" font-size="${compact ? 9.4 : 10.5}" font-weight="600">${time}</text></g>`;
     }).join("");
     const altitudeTicks = yTicks.map(tick => {
       const y = chart.y + chart.height - (tick / maxAltitude) * chart.height;
       return `<g><line x1="${chart.x}" x2="${chart.x + chart.width}" y1="${y}" y2="${y}" stroke="rgba(22,25,29,.16)"/><text x="${chart.x - 8}" y="${y + 3}" text-anchor="end" fill="currentColor" font-size="${compact ? 9.4 : 10.5}" font-weight="600">${tick}°</text></g>`;
     }).join("");
-    const paths = timeline.moonSegments
-      .map(segment => smoothPath(segment.map(point => chartPoint(point, chart, maxAltitude))))
-      .filter(Boolean)
-      .map(path => `<path d="${path}" fill="none" stroke="#d08a13" stroke-width="${compact ? 3 : 3.2}" stroke-linecap="round"/>`)
-      .join("");
+    const paths = series.map(line => line.segments.map(segment => {
+      const path = smoothPath(segment.map(point => chartPoint(point, chart, maxAltitude)));
+      return `<path data-track="${escapeHtml(line.name)}" d="${path}" fill="none" stroke="${line.colour}" stroke-width="${compact ? 2.7 : 3}" stroke-linecap="round"${line.dash ? ` stroke-dasharray="${line.dash}"` : ""}><title>${escapeHtml(line.name)}</title></path>`;
+    }).join("")).join("");
     const now = chartNowMarker(timeline.startMs, timeline.endMs);
     const nowX = chart.x + ((now?.hour || 0) / chartDurationHours) * chart.width;
     const nowAnchor = !now || now.hour < 2.5 ? "start" : now.hour > chartDurationHours - 2.5 ? "end" : "middle";
@@ -1832,12 +2016,12 @@
       <text data-now-label x="${nowX}" y="${chart.y + 13}" text-anchor="${nowAnchor}" fill="var(--accent)" font-size="${compact ? 10.2 : 11.3}" font-weight="800">NOW</text>
       <text data-now-detail x="${nowX}" y="${chart.y + chart.height - 7}" text-anchor="${nowAnchor}" fill="var(--accent)" font-size="${compact ? 8.2 : 9.4}" font-weight="700">${now?.detail || ""}</text>
     </g>`;
-    return `<svg class="amc-alt-svg" data-now-chart data-chart-start="${timeline.startMs}" data-chart-end="${timeline.endMs}" data-chart-x="${chart.x}" data-chart-width="${chart.width}" viewBox="0 0 ${viewWidth} ${viewHeight}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Moon altitude from 16:00 to 08:00, scaled from 0 to 85 degrees; Now marker appears when the current time is in this window">
+    return `<svg class="amc-alt-svg" data-now-chart data-chart-start="${timeline.startMs}" data-chart-end="${timeline.endMs}" data-chart-x="${chart.x}" data-chart-width="${chart.width}" viewBox="0 0 ${viewWidth} ${viewHeight}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(series.map(line => line.name).join(", "))} altitude from 16:00 to 08:00 local time, scaled from 0 to 90 degrees. Now marker appears when the current time is in this window">
       <g style="color: var(--text)">
         ${bands}${hourTicks}${altitudeTicks}${bandLabels}
         <line x1="${chart.x}" x2="${chart.x + chart.width}" y1="${chart.y + chart.height}" y2="${chart.y + chart.height}" stroke="rgba(22,25,29,.42)" stroke-width="1.2"/>
         <line x1="${chart.x}" x2="${chart.x}" y1="${chart.y}" y2="${chart.y + chart.height}" stroke="rgba(22,25,29,.36)" stroke-width="1.2"/>
-        <text x="${chart.x + chart.width / 2}" y="${chart.y + chart.height + (compact ? 31 : 34)}" text-anchor="middle" fill="currentColor" font-size="${compact ? 11.2 : 12.6}" font-weight="400">TIME</text>
+        <text x="${chart.x + chart.width / 2}" y="${chart.y + chart.height + (compact ? 31 : 34)}" text-anchor="middle" fill="currentColor" font-size="${compact ? 11.2 : 12.6}" font-weight="400">LOCAL TIME</text>
         ${paths}${nowMarker}
       </g>
     </svg>`;
@@ -2209,7 +2393,7 @@
       startMs: start.getTime(),
       endMs: end.getTime(),
       bands: compressBands(darknessStates),
-      moonSegments: moonVisibleSegments(moonSamples)
+      moonSegments: visibleSegments(moonSamples)
     };
   }
 
@@ -2839,7 +3023,7 @@
   }
 
   function targetMeta(name) {
-    return targetCatalogue.find(item => item.match.test(name)) || null;
+    return targetCatalogue.find(item => item.name === name) || targetCatalogue.find(item => item.match.test(name)) || null;
   }
 
   function targetObserving(meta, day) {
@@ -2857,10 +3041,11 @@
       const end = solarTarget
         ? zonedDate(state.month.year, state.month.monthIndex, day, 20, 0, 0)
         : zonedDate(state.month.year, state.month.monthIndex, day + 1, 8, 0, 0);
+      const eq = meta.body ? null : targetEquator(meta, new Date((start.getTime() + end.getTime()) / 2));
       const samples = [];
       for (let step = 0; step <= 32; step += 1) {
         const sample = new Date(start.getTime() + (step / 32) * (end.getTime() - start.getTime()));
-        const altitude = meta.body ? bodyAltitude(Astronomy.Body[meta.body], sample, observer) : Astronomy.Horizon(sample, observer, meta.ra, meta.dec, "normal").altitude;
+        const altitude = meta.body ? bodyAltitude(Astronomy.Body[meta.body], sample, observer) : Astronomy.Horizon(sample, observer, eq.ra, eq.dec, "normal").altitude;
         const sunAltitude = bodyAltitude(Astronomy.Body.Sun, sample, observer);
         samples.push({ date: sample, altitude, sunAltitude });
       }
@@ -3241,17 +3426,24 @@
     return bands;
   }
 
-  function moonVisibleSegments(samples) {
+  function visibleSegments(samples) {
     const segments = [];
     let current = [];
-    samples.forEach(sample => {
-      if (sample.altitude >= 0) current.push(sample);
-      else {
-        if (current.length) segments.push(current);
-        current = [];
+    samples.forEach((sample, i) => {
+      const prev = samples[i - 1];
+      if (prev && (prev.altitude < 0) !== (sample.altitude < 0)) {
+        const fraction = prev.altitude / (prev.altitude - sample.altitude);
+        if (fraction > 0 && fraction < 1) {
+          current.push({ hour: prev.hour + fraction * (sample.hour - prev.hour), altitude: 0 });
+        }
+        if (sample.altitude < 0) {
+          if (current.length > 1) segments.push(current);
+          current = [];
+        }
       }
+      if (sample.altitude >= 0) current.push(sample);
     });
-    if (current.length) segments.push(current);
+    if (current.length > 1) segments.push(current);
     return segments;
   }
 

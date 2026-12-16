@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -40,6 +40,18 @@
         "mediaKey": "eclipse"
       }
     ],
+    "8": [
+      {
+        "type": "meteor",
+        "title": "Eta Eridanids meteor shower peak",
+        "copy": "Predicted peak around this UTC date. A minor shower that favours a dark pre-dawn sky.",
+        "fact": "Ideal zenithal hourly rate around 3. Actual counts depend on sky conditions and radiant altitude.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
+      }
+    ],
     "9": [
       {
         "type": "moon",
@@ -50,6 +62,30 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      }
+    ],
+    "11": [
+      {
+        "type": "sky",
+        "title": "Moon near Antares",
+        "copy": "Antares passes 0.1° north of the Moon around 01:31 UTC. A bright star close to the lunar limb is a useful test of glare control and focus.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "13": [
+      {
+        "type": "meteor",
+        "title": "Perseids meteor shower peak",
+        "copy": "Predicted maximum near 08:00–10:00 UTC. The waxing gibbous Moon interferes until moonset; favour the later dark hours. Ideal zenithal hourly rate about 110; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
       }
     ],
     "17": [
@@ -86,6 +122,18 @@
         "mediaKey": "meteor"
       }
     ],
+    "24": [
+      {
+        "type": "sky",
+        "title": "Moon near the Pleiades",
+        "copy": "The Pleiades pass 0.9° south of the Moon around 23:36 UTC. Allow space for the entire cluster when framing the waning Moon.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "pleiades"
+      }
+    ],
     "25": [
       {
         "type": "moon",
@@ -109,18 +157,6 @@
         ],
         "mediaKey": null
       }
-    ],
-    "13": [
-      {
-        "type": "meteor",
-        "title": "Perseids meteor shower peak",
-        "copy": "Predicted maximum near 08:00–10:00 UTC. The waxing gibbous Moon interferes until moonset; favour the later dark hours. Ideal zenithal hourly rate about 110; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "imo2027"
-        ],
-        "mediaKey": "meteor"
-      }
     ]
   },
   "monthIntel": [
@@ -143,23 +179,23 @@
       "imageKey": "meteor"
     },
     {
-      "day": 17,
-      "title": "Kappa Cygnids meteor shower peak",
-      "text": "Predicted maximum around this UTC date. Full Moon strongly reduces visibility. Ideal zenithal hourly rate about 3; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
-      "imageKey": "meteor"
+      "day": 24,
+      "title": "Moon near the Pleiades",
+      "text": "The Pleiades pass 0.9° south of the Moon around 23:36 UTC. Allow space for the entire cluster when framing the waning Moon.",
+      "imageKey": "pleiades"
     }
   ]
 };
   data.sources = { ...shared.sources, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -174,7 +210,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -186,7 +222,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

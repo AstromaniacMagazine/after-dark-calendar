@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -38,6 +38,30 @@
         "mediaKey": "meteor"
       }
     ],
+    "11": [
+      {
+        "type": "meteor",
+        "title": "Eta Lyrids meteor shower peak",
+        "copy": "Predicted peak around this UTC date. A minor northern shower. Look after moonset when the radiant is high.",
+        "fact": "Ideal zenithal hourly rate around 3. Actual counts depend on sky conditions and radiant altitude.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
+      }
+    ],
+    "12": [
+      {
+        "type": "sky",
+        "title": "Moon near Jupiter",
+        "copy": "Jupiter passes 1.3° north of the Moon around 22:49 UTC. Bracket a short lunar exposure with a longer one to pick up the planet’s moons.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "13": [
       {
         "type": "moon",
@@ -48,6 +72,18 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      }
+    ],
+    "14": [
+      {
+        "type": "sky",
+        "title": "Mars near Regulus",
+        "copy": "Mars passes 1.1° north of Regulus around 10:58 UTC. A compact pairing with contrasting colours. A short telephoto lens should fit both.",
+        "fact": "Global alignment time. Check local darkness and altitude.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "20": [
@@ -61,6 +97,18 @@
           "fullMoonNames"
         ],
         "mediaKey": null
+      }
+    ],
+    "21": [
+      {
+        "type": "sky",
+        "title": "Moon near Antares",
+        "copy": "Antares passes almost level with the Moon around 07:08 UTC. The Moon passes very close to this red supergiant. Bright moonlight and local parallax make the view site-dependent.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "28": [
@@ -104,19 +152,25 @@
       "title": "Mercury at greatest eastern elongation",
       "text": "Around 10:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the evening twilight; visibility depends on latitude and horizon.",
       "imageKey": "planets"
+    },
+    {
+      "day": 14,
+      "title": "Mars near Regulus",
+      "text": "Mars passes 1.1° north of Regulus around 10:58 UTC. A compact pairing with contrasting colours. A short telephoto lens should fit both.",
+      "imageKey": "planets"
     }
   ]
 };
   data.sources = { ...shared.sources, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -131,7 +185,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -143,7 +197,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

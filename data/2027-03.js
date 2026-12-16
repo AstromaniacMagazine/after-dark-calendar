@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,18 @@
     "30": "Last Quarter 00:54 UTC"
   },
   "eventData": {
+    "4": [
+      {
+        "type": "sky",
+        "title": "Moon near Venus",
+        "copy": "Venus passes 2.1° north of the Moon around 18:59 UTC. Try a twilight landscape with the waning crescent and Venus. Wait for both to clear your horizon.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "8": [
       {
         "type": "moon",
@@ -28,6 +40,18 @@
         "mediaKey": null
       }
     ],
+    "13": [
+      {
+        "type": "sky",
+        "title": "Moon near the Pleiades",
+        "copy": "The Pleiades pass 1.1° south of the Moon around 21:43 UTC. A telephoto frame can show the cluster beside the waxing Moon. Bracket exposures for the stars.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "pleiades"
+      }
+    ],
     "15": [
       {
         "type": "moon",
@@ -38,6 +62,42 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      }
+    ],
+    "17": [
+      {
+        "type": "sky",
+        "title": "Mercury at greatest western elongation",
+        "copy": "Around 07:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "19": [
+      {
+        "type": "sky",
+        "title": "Moon near Jupiter",
+        "copy": "Jupiter passes 0.9° north of the Moon around 10:05 UTC. Mars is nearby too. A wider field can include both planets and the Moon.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "20": [
+      {
+        "type": "sky",
+        "title": "March equinox",
+        "copy": "At 20:25 UTC: March equinox. Seasons are opposite in the Northern and Southern Hemispheres.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "usnoSeasons2027"
+        ],
+        "mediaKey": "sun"
       }
     ],
     "22": [
@@ -65,28 +125,16 @@
         "mediaKey": null
       }
     ],
-    "17": [
+    "31": [
       {
         "type": "sky",
-        "title": "Mercury at greatest western elongation",
-        "copy": "Around 07:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "title": "Mars near Jupiter",
+        "copy": "Mars passes 4.3° north of Jupiter around 06:00 UTC. Use a field wider than five degrees to frame both planets.",
+        "fact": "Global alignment time. Check local darkness and altitude.",
         "sourceIds": [
           "almanac2027"
         ],
         "mediaKey": "planets"
-      }
-    ],
-    "20": [
-      {
-        "type": "sky",
-        "title": "March equinox",
-        "copy": "At 20:25 UTC: March equinox. Seasons are opposite in the Northern and Southern Hemispheres.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "usnoSeasons2027"
-        ],
-        "mediaKey": "sun"
       }
     ]
   },
@@ -108,19 +156,25 @@
       "title": "March equinox",
       "text": "At 20:25 UTC: March equinox. Seasons are opposite in the Northern and Southern Hemispheres.",
       "imageKey": "sun"
+    },
+    {
+      "day": 13,
+      "title": "Moon near the Pleiades",
+      "text": "The Pleiades pass 1.1° south of the Moon around 21:43 UTC. A telephoto frame can show the cluster beside the waxing Moon. Bracket exposures for the stars.",
+      "imageKey": "pleiades"
     }
   ]
 };
-  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/calculated/seasons?year=2027&tz=0&dst=false", "note": "Exact UT season and Earth apsis times, checked 27 October 2026. Takes precedence over the older rounded almanac."}, ...{
+  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."}, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -135,7 +189,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -147,7 +201,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

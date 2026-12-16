@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.12 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.2 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,14 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.2 (16 December 2026)
+
+Moon & Target Altitude compares the Moon with up to two of 36 deep-sky targets. The picker keeps selections in memory across nights. The 0–90° chart uses a sea-level observer, standard refraction, local clock labels and a shared elapsed-time axis. Approximate J2000 catalogue centres are rotated to equatorial coordinates of date before projection. A missing curve is labelled when the object stays below the horizon. Terrain, local obstructions and atmospheric variations are outside this model.
+
+December 2026 and all twelve months of 2027 were reviewed against USNO, NASA, IMO and the Sky Event Almanac. The 2027 calendar gains 37 pairings and ten additional shower predictions. Alignment times are global estimates in UTC. Local lunar parallax and daylight can substantially change the view. The inline embed key is `1.2-20261216a`.
+
+For comparison tests run `node scripts/serve-static.mjs 4186`, then `node scripts/test-chart.mjs --modules <node_modules> --engine chrome`. Other supported engines are msedge, firefox and webkit. Pass `--compare` to the release snapshot script to display M42 and M31.
 
 ### Version 1.12 (1 December 2026)
 
