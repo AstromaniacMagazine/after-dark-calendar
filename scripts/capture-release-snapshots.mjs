@@ -116,7 +116,8 @@ try {
   if (process.argv.includes("--compare")) {
     await page.locator(".amc-detail .amc-choose-targets").click();
     for (const name of ["Orion Nebula", "Andromeda Galaxy"]) {
-      await page.locator(".amc-picker-options label").filter({ hasText: name }).locator("input").check();
+      await page.locator(".amc-target-picker input").fill(name);
+      await page.locator(".amc-picker-options button").filter({ hasText: name }).first().click();
     }
     await page.locator(".amc-picker-top button").click();
   }

@@ -1,17 +1,14 @@
 # Release handoff
-
-Updated 2026-12-16 · Target 1.2 · Branch `codex/version-1-2` from `0d034cf`.
-
-## State
-- Confirmed main, GitHub Pages and the live Squarespace block still serve release 1.12 (key `1.12-20261201a`). Release 1.2 has not yet been published.
-- Inspected chart, target catalogue, mobile conventions and release tooling. Leave the unrelated untracked apps/, mobile workflow, AfterDarkCalendar.NINA/ and social-posters/ untouched.
-- A previous host consent audit raised concerns about site-wide tracking. Calendar tests cannot certify host compliance.
+2026-12-16 • 1.2.1 • codex/version-1-2-1 from 3e3e18d
+1.2 was deployed via PR #33 and verified on the live magazine page with two targets. The host HTML retained 1.12-20261201a. Automatic approval review hit a usage limit during the editor check.
+Scope for 1.2.1 includes a local searchable deep-sky catalogue, four matching suggestions, compact mobile-safe picker and chart buttons, short months, Today, data and performance checks, publication and verification. Forecast simplification is a proposal only.
+Preserve unrelated apps/, mobile workflow, AfterDarkCalendar.NINA/ and social-posters/. No 1.2.1 deployment yet.
 
 ## Progress
-- Added the dual-target selector, local time axis, J2000 rotation, holiday artwork and metadata. New key 1.2-20261216a. Added 47 events across all 2027 months plus December 2026 additions. Compared 54 phases and seven seasons/apsides with live USNO records. Verified eclipse catalogue and IMO dates, corrected the Quadrantid peak. First calendar validation and reference astronomy checks passed.
-
-- All 16 comparison scenarios passed in Chrome, Edge, Firefox and WebKit at 320, 390, 768 and 1440 CSS pixels. Emulated viewports and touch, not a physical-device lab. Confirmed target order, two-target cap, search, colours, unchecking, below-horizon logic, month persistence and holiday dates. Validated 5,406 altitude samples above 10° against independent precession and spherical calculations within 0.12°. DST, USNO rise/set, JPL lunar position and polar cases passed.
-- Passed mobile interaction suite (475 ms local ready), release checks (14 months, 320–768 px, inline loader), layout/forecast controls, Today navigation, 20-month data integrity and image audits. First-visit standalone audit had no cookies, failed images, location requests or script errors. Data validation now rejects non-string target names and mismatched shower times. Fixed the Pollux entry surfaced by snapshot inspection and the Perseid audit range encoding. Added whole-file PNG checks for streamed drives.
+- Added the on-demand OpenNGC search dataset (12,951 rows, 110 Messier numbers), pinned rebuild script, CC BY-SA 4.0 attribution and catalogue validation. Search supports common names, Messier, NGC and IC identifiers. The chart menu opens with the four Tonight suggestions, includes removal controls and shares the two-target limit with the card buttons. The Moon is always tracked. Planets use time-dependent positions.
+- Anchored the picker to its chart, isolated its touch and keyboard events and deferred forecast redraw while open. Tightened the calendar row and forecast fit for short months, clamped expanded panels to the grid and changed cross-month Today to clear overlays. Preserved the existing forecast metrics pending editorial choice.
+- Verified 20 months / 610 days and refreshed USNO comparisons of the 54 Moon phases and seven seasons/apsides for December 2026 and 2027. The astronomy suite includes 5,406 target-altitude comparisons. Forecast, Today, mobile navigation, release, layout and highlight image tests passed. Cross-origin inline tests passed with simulated keyboard resize and a delayed forecast. Browser tests use virtual viewports.
+- The first Firefox mobile run lost the picker during a month transition. Rerun passed. Guarded carousel settling while a picker is open. Final checks in progress.
 
 ## Remaining
-Finish checking the four revised snapshots and final test run, commit, push and merge, verify deployment, then update the inline key and check the live Squarespace calendar.
+Finish the four-engine test matrix and verify theme captures. Publish the reviewed files through a GitHub PR, verify Pages including public catalogue CORS and the magazine page. Target Squarespace loader key 1.2.1-20261216b. Preserve the container and fallback.

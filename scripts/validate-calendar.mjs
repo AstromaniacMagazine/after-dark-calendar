@@ -311,6 +311,18 @@ if (!squarespaceInstall.includes("adc-inline-calendar") || !squarespaceInstall.i
 const currentInstall = squarespaceInstall.split("## Legacy iframe installation")[0];
 if (/<iframe\b/i.test(currentInstall)) fail("The current Squarespace installation still contains an iframe.");
 
+const catalogue = JSON.parse(read("data/openngc.json"));
+const identities = new Set();
+const messierIds = new Set();
+for (const [id, ra, dec, m] of catalogue) {
+  if (!id || identities.has(id) || !Number.isFinite(ra) || ra < 0 || ra >= 24 || !Number.isFinite(dec) || Math.abs(dec)>90) fail("Invalid catalogue entry " + id);
+  identities.add(id);
+  if (m) {
+    if (!Number.isInteger(m) || m < 1 || m > 110 || messierIds.has(m)) fail("Invalid Messier number " + m);
+    messierIds.add(m);
+  }
+}
+if (catalogue.length < 12900 || messierIds.size !== 110) fail("Incomplete chart catalogue.");
 const audit2027 = JSON.parse(read("data/2027-audit.json"));
 for (const season of audit2027.seasons) {
   const data = context.window.AMC_MONTH_DATA[`2027-${String(season.month).padStart(2, "0")}`];
