@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,18 @@
     "26": "Last Quarter 16:55 UTC"
   },
   "eventData": {
+    "1": [
+      {
+        "type": "sky",
+        "title": "Moon near the Pleiades",
+        "copy": "The Pleiades pass 0.9° south of the Moon around 07:04 UTC. Check your pre-dawn horizon for the waning crescent and cluster before twilight brightens.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "pleiades"
+      }
+    ],
     "4": [
       {
         "type": "moon",
@@ -28,6 +40,30 @@
         "mediaKey": null
       }
     ],
+    "5": [
+      {
+        "type": "sky",
+        "title": "Earth at Aphelion",
+        "copy": "At 05:06 UTC, earth at aphelion. This orbital distance marker does not cause Earth's seasons.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "usnoSeasons2027"
+        ],
+        "mediaKey": "sun"
+      }
+    ],
+    "7": [
+      {
+        "type": "sky",
+        "title": "Moon near Jupiter",
+        "copy": "Jupiter passes 2.5° north of the Moon around 03:14 UTC. Include Regulus in a wider frame with the waxing crescent.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "10": [
       {
         "type": "moon",
@@ -38,6 +74,28 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "meteor",
+        "title": "July Pegasids meteor shower peak",
+        "copy": "Predicted peak around this UTC date. A minor shower best attempted after moonset in a dark sky.",
+        "fact": "Ideal zenithal hourly rate around 3. Actual counts depend on sky conditions and radiant altitude.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
+      }
+    ],
+    "15": [
+      {
+        "type": "sky",
+        "title": "Mercury at greatest western elongation",
+        "copy": "Around 19:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "18": [
@@ -64,6 +122,18 @@
         "mediaKey": "eclipse"
       }
     ],
+    "25": [
+      {
+        "type": "sky",
+        "title": "Jupiter near Regulus",
+        "copy": "Jupiter passes 0.4° north of Regulus around 06:23 UTC. This tight pairing is low in twilight for many sites. Only observe after sunset.",
+        "fact": "Global alignment time. Check local darkness and altitude.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "26": [
       {
         "type": "moon",
@@ -76,28 +146,16 @@
         "mediaKey": null
       }
     ],
-    "5": [
+    "28": [
       {
-        "type": "sky",
-        "title": "Earth at Aphelion",
-        "copy": "At 05:06 UTC, earth at aphelion. This orbital distance marker does not cause Earth's seasons.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "type": "meteor",
+        "title": "July Gamma Draconids meteor shower peak",
+        "copy": "Predicted peak around this UTC date. This minor northern shower can produce short bursts, with no guarantee of enhanced activity.",
+        "fact": "Ideal zenithal hourly rate around 5. Actual counts depend on sky conditions and radiant altitude.",
         "sourceIds": [
-          "usnoSeasons2027"
+          "imo2027"
         ],
-        "mediaKey": "sun"
-      }
-    ],
-    "15": [
-      {
-        "type": "sky",
-        "title": "Mercury at greatest western elongation",
-        "copy": "Around 19:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "almanac2027"
-        ],
-        "mediaKey": "planets"
+        "mediaKey": "meteor"
       }
     ],
     "31": [
@@ -131,10 +189,10 @@
       "imageKey": "eclipse"
     },
     {
-      "day": 31,
-      "title": "Alpha Capricornids meteor shower peak",
-      "text": "Predicted maximum around this UTC date. Low rates, sometimes bright meteors; Moon near New Moon. Ideal zenithal hourly rate about 5; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
-      "imageKey": "meteor"
+      "day": 25,
+      "title": "Jupiter near Regulus",
+      "text": "Jupiter passes 0.4° north of Regulus around 06:23 UTC. This tight pairing is low in twilight for many sites. Only observe after sunset.",
+      "imageKey": "planets"
     },
     {
       "day": 31,
@@ -150,16 +208,16 @@
     }
   ]
 };
-  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/calculated/seasons?year=2027&tz=0&dst=false", "note": "Exact UT season and Earth apsis times, checked 27 October 2026. Takes precedence over the older rounded almanac."}, ...{
+  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."}, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -174,7 +232,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -186,7 +244,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

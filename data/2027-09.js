@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,18 @@
     "30": "New Moon 02:36 UTC"
   },
   "eventData": {
+    "1": [
+      {
+        "type": "meteor",
+        "title": "Aurigids meteor shower peak",
+        "copy": "Predicted maximum near 15:30 UTC. Near New Moon; best from northern latitudes. Ideal zenithal hourly rate about 6; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
+      }
+    ],
     "7": [
       {
         "type": "moon",
@@ -26,6 +38,28 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "sky",
+        "title": "Moon near Antares",
+        "copy": "Antares passes almost level with the Moon around 08:34 UTC. Check a local prediction for a possible lunar occultation. The geocentric separation alone cannot confirm one.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "10": [
+      {
+        "type": "meteor",
+        "title": "September Epsilon Perseids meteor shower peak",
+        "copy": "Predicted maximum near 00:00 UTC. Distinct from the August Perseids. Aim for the hours after moonset.",
+        "fact": "Ideal zenithal hourly rate around 8. Actual counts depend on sky conditions and radiant altitude.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
       }
     ],
     "15": [
@@ -39,6 +73,18 @@
           "fullMoonNames"
         ],
         "mediaKey": null
+      }
+    ],
+    "21": [
+      {
+        "type": "sky",
+        "title": "Moon near the Pleiades",
+        "copy": "The Pleiades pass 0.8° south of the Moon around 05:12 UTC. Try a sequence over an hour to show the Moon’s motion relative to the cluster.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "pleiades"
       }
     ],
     "23": [
@@ -63,24 +109,24 @@
         "mediaKey": "sun"
       }
     ],
-    "30": [
-      {
-        "type": "moon",
-        "title": "New Moon",
-        "copy": "New Moon occurs at 02:36 UTC. A useful lunar-darkness window for faint deep-sky imaging.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "usnoPhases2027"
-        ],
-        "mediaKey": null
-      }
-    ],
     "24": [
       {
         "type": "sky",
         "title": "Mercury at greatest eastern elongation",
         "copy": "Around 22:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the evening twilight; visibility depends on latitude and horizon.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "27": [
+      {
+        "type": "sky",
+        "title": "Moon near Regulus",
+        "copy": "Regulus passes 2.4° north of the Moon around 15:35 UTC. Look for the waning crescent and the blue-white star in morning twilight.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -99,16 +145,16 @@
         "mediaKey": "planets"
       }
     ],
-    "1": [
+    "30": [
       {
-        "type": "meteor",
-        "title": "Aurigids meteor shower peak",
-        "copy": "Predicted maximum near 15:30 UTC. Near New Moon; best from northern latitudes. Ideal zenithal hourly rate about 6; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+        "type": "moon",
+        "title": "New Moon",
+        "copy": "New Moon occurs at 02:36 UTC. A useful lunar-darkness window for faint deep-sky imaging.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
-          "imo2027"
+          "usnoPhases2027"
         ],
-        "mediaKey": "meteor"
+        "mediaKey": null
       }
     ]
   },
@@ -139,16 +185,16 @@
     }
   ]
 };
-  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/calculated/seasons?year=2027&tz=0&dst=false", "note": "Exact UT season and Earth apsis times, checked 27 October 2026. Takes precedence over the older rounded almanac."}, ...{
+  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."}, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -163,7 +209,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -175,7 +221,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

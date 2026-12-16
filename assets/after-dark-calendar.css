@@ -3842,3 +3842,59 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   .amc-reference-row { margin-top: 5px; }
 }
 @media print { .amc-bottom-day-nav { display: none !important; } }
+
+/* Altitude comparison. The menu floats independently of the scrolling day cards. */
+.amc-chart-head,.amc-picker-top {
+  display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0;
+}
+.amc-chart-head h3 { line-height:1.12; align-self:stretch; display:flex; align-items:center; text-wrap:balance; }
+.amc-sky-calendar .amc-choose-targets,.amc-target-picker button {
+  background:color-mix(in srgb,var(--accent) 10%,var(--panel)); color:var(--text);
+  border:1px solid var(--line-strong); border-radius:20px; cursor:pointer; font:inherit;
+  white-space:nowrap; padding:5px 9px; font-size:.73rem; line-height:1.2; font-weight:650; min-height:30px;
+}
+.amc-choose-targets:is(:hover,[aria-expanded=true]),.amc-target-picker button:hover { border-color:var(--accent); }
+.amc-choose-targets:focus-visible,.amc-target-picker :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.amc-chart-graphic { min-width:0; }
+.amc-chart-key { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 3px 6px; text-align:left; }
+.amc-chart-key > span { display:flex; align-items:center; gap:6px; font-size:.72rem; line-height:1.22; color:var(--text); }
+.amc-chart-key i { width:20px; border-top:3px solid var(--track); flex-shrink:0; }
+.amc-chart-key > span:nth-child(2) i { border-top-style:dashed; }
+.amc-chart-key > span:nth-child(3) i { border-top-style:dotted; }
+.amc-sky-calendar .amc-target-picker {
+  position:fixed; z-index:2147483646; inset:auto; width:min(324px,calc(100vw - 16px)); height:auto;
+  margin:0; padding:12px; border-radius:14px; border:1px solid var(--line-strong);
+  display:flex; flex-direction:column; gap:8px; color:var(--text); background:var(--panel);
+  box-shadow:0 12px 40px #0004,0 2px 6px #0002; text-align:left; font-size:14px; line-height:1.3; color-scheme:light;
+}
+.amc-sky-calendar:not([data-theme="light"]) .amc-target-picker { color-scheme:dark; }
+.amc-target-picker input[type=search] {
+  width:100%; margin:0; padding:7px 9px; font:inherit; font-size:16px; color:inherit;
+  background:transparent; border:1px solid var(--line-strong); border-radius:7px;
+}
+.amc-target-picker input::placeholder { color:var(--muted); }
+.amc-target-picker [role=status] { color:var(--muted); font-size:12px; }
+.amc-picker-options { overflow-y:auto; overscroll-behavior:contain; min-height:0; scroll-padding-block:6px; }
+.amc-picker-options label {
+  display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; padding:6px 8px;
+  font-size:14px; font-weight:600; color:inherit; border-radius:7px;
+}
+.amc-picker-options small { display:block; color:var(--muted); font-size:11px; font-weight:400; }
+.amc-picker-options input { accent-color:var(--accent); width:17px; height:17px; flex-shrink:0; margin:0; }
+.amc-picker-options label:hover,.amc-picker-options label:has(:checked) { background:color-mix(in srgb,var(--accent) 12%,transparent); }
+.amc-picker-options label:has(:disabled) { opacity:.62; cursor:default; }
+@media (pointer:coarse) {
+  .amc-sky-calendar .amc-choose-targets,.amc-target-picker button { min-height:38px; }
+}
+
+/* Decorative date marks stay behind the text, including in the expanded card. */
+.amc-christmas { --holiday:url("snowy-tree.svg"); }
+.amc-new-year { --holiday:url("new-year.svg"); }
+.amc-day:is(.amc-christmas,.amc-new-year):not([aria-expanded=true])::before,
+.amc-day:is(.amc-christmas,.amc-new-year) .amc-expanded-top::before {
+  content:""; position:absolute; pointer-events:none; top:2px; right:2px; width:54%; height:63%;
+  background:var(--holiday) no-repeat right top / contain; opacity:.48; z-index:-1;
+}
+.amc-day:is(.amc-christmas,.amc-new-year):not([aria-expanded=true]),
+.amc-day:is(.amc-christmas,.amc-new-year) .amc-expanded-top { isolation:isolate; position:relative; }
+.amc-day:is(.amc-christmas,.amc-new-year) .amc-expanded-top::before { height:100%; right:25px; opacity:.33; }

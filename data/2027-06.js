@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -28,6 +28,30 @@
         "mediaKey": null
       }
     ],
+    "9": [
+      {
+        "type": "sky",
+        "title": "Moon near Jupiter",
+        "copy": "Jupiter passes 1.9° north of the Moon around 10:54 UTC. Look for the crescent and the planet in the evening sky where locally visible.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "10": [
+      {
+        "type": "sky",
+        "title": "Moon near Mars",
+        "copy": "Mars passes 3.9° north of the Moon around 22:45 UTC. A wide-angle frame can include Mars, the Moon and surrounding stars in Leo.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "11": [
       {
         "type": "moon",
@@ -40,6 +64,18 @@
         "mediaKey": null
       }
     ],
+    "17": [
+      {
+        "type": "sky",
+        "title": "Moon near Antares",
+        "copy": "Antares passes almost level with the Moon around 13:46 UTC. Try a short sequence to record how quickly the lunar limb moves past the star.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "19": [
       {
         "type": "moon",
@@ -49,18 +85,6 @@
         "sourceIds": [
           "usnoPhases2027",
           "fullMoonNames"
-        ],
-        "mediaKey": null
-      }
-    ],
-    "27": [
-      {
-        "type": "moon",
-        "title": "Last Quarter",
-        "copy": "Last Quarter occurs at 04:54 UTC. Evenings become darker; the Moon rises later at night.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "usnoPhases2027"
         ],
         "mediaKey": null
       }
@@ -88,6 +112,18 @@
         ],
         "mediaKey": "meteor"
       }
+    ],
+    "27": [
+      {
+        "type": "moon",
+        "title": "Last Quarter",
+        "copy": "Last Quarter occurs at 04:54 UTC. Evenings become darker; the Moon rises later at night.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "usnoPhases2027"
+        ],
+        "mediaKey": null
+      }
     ]
   },
   "monthIntel": [
@@ -108,19 +144,25 @@
       "title": "June solstice",
       "text": "At 14:11 UTC: June solstice. Seasons are opposite in the Northern and Southern Hemispheres.",
       "imageKey": "sun"
+    },
+    {
+      "day": 9,
+      "title": "Moon near Jupiter",
+      "text": "Jupiter passes 1.9° north of the Moon around 10:54 UTC. Look for the crescent and the planet in the evening sky where locally visible.",
+      "imageKey": "planets"
     }
   ]
 };
-  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/calculated/seasons?year=2027&tz=0&dst=false", "note": "Exact UT season and Earth apsis times, checked 27 October 2026. Takes precedence over the older rounded almanac."}, ...{
+  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."}, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -135,7 +177,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -147,7 +189,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

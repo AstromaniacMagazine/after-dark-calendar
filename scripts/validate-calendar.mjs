@@ -94,6 +94,12 @@ for (const entry of manifest || []) {
     if (!Number.isInteger(moon.frame) || moon.frame < 1) fail(`${entry.id} day ${day} has an invalid NASA frame.`);
   }
 
+  for (const [day, targets] of Object.entries(data.targetData || {})) {
+    if (!Array.isArray(targets) || targets.some(name => typeof name !== "string" || !name.trim())) {
+      fail("Invalid target name on " + entry.id + "-" + day);
+    }
+  }
+
   for (const [dayText, events] of Object.entries(data.eventData || {})) {
     const day = Number(dayText);
     if (!Number.isInteger(day) || day < 1 || day > month.days) fail(`${entry.id} has events on invalid day ${dayText}.`);
@@ -325,8 +331,9 @@ for (let month = 1; month <= 12; month++) {
     const error = Math.abs(((angle-target+540)%360)-180);
     if (error > .05) fail(`${id} phase does not independently agree with Astronomy Engine: ${error} degrees`);
   }
-  for (const [mo, day, name] of audit2027.meteorPredictions.filter(item => item[0] === month)) {
-    if (!data.eventData[day]?.some(event => event.type === "meteor" && event.title.startsWith(name))) fail(`${id} missing IMO shower ${name}`);
+  if (data.monthIntel.length !== 4) fail(`${id} must have four highlights.`);
+  for (const [, day, name, time] of audit2027.meteorPredictions.filter(item => item[0] === month)) {
+    if (!data.eventData[day]?.some(event => event.type === "meteor" && event.title.startsWith(name) && (!time || event.copy.includes(time)))) fail(`${id} missing or mistimed IMO shower ${name}`);
   }
 }
 const futureEvents = Object.values(context.window.AMC_MONTH_DATA).filter(data => data.MONTH.year === 2027).flatMap(data => Object.values(data.eventData).flat());

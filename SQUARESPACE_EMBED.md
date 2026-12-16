@@ -6,7 +6,7 @@ Use this Code Block. If the inline calendar is already installed, keep the conta
 
 ```html
 <div id="adc-inline-calendar" aria-live="polite"></div>
-<script src="https://astromaniacmagazine.github.io/after-dark-calendar/assets/squarespace-inline.js?v=1.12-20261201a"></script>
+<script src="https://astromaniacmagazine.github.io/after-dark-calendar/assets/squarespace-inline.js?v=1.2-20261216a"></script>
 <noscript><p><a href="https://astromaniacmagazine.github.io/after-dark-calendar/">Open After Dark Calendar</a></p></noscript>
 ```
 

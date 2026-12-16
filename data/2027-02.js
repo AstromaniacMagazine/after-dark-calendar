@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,18 @@
     "28": "Last Quarter 05:16 UTC"
   },
   "eventData": {
+    "3": [
+      {
+        "type": "sky",
+        "title": "Mercury at greatest eastern elongation",
+        "copy": "Around 06:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the evening twilight; visibility depends on latitude and horizon.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "6": [
       {
         "type": "moon",
@@ -39,6 +51,30 @@
         "mediaKey": "eclipse"
       }
     ],
+    "8": [
+      {
+        "type": "meteor",
+        "title": "Alpha Centaurids meteor shower peak",
+        "copy": "Predicted maximum around this UTC date. Best suited to southern latitudes; rates are variable. Ideal zenithal hourly rate about 6; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
+      }
+    ],
+    "11": [
+      {
+        "type": "opposition",
+        "title": "Jupiter at Opposition",
+        "copy": "Around 00:00 UTC, Jupiter is opposite the Sun in Earth's sky. A favourable annual observing geometry; altitude and visibility still depend on latitude, horizon and weather.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "14": [
       {
         "type": "moon",
@@ -55,8 +91,22 @@
         "title": "Moon near the Pleiades",
         "copy": "The First Quarter Moon passes about 1.2° from the Pleiades at 16:13 UTC. A bright wide-field pairing may be visible later where both rise above the local horizon.",
         "fact": "The moment of closest approach may occur in daylight for some locations.",
-        "sourceIds": ["almanac2027"],
+        "sourceIds": [
+          "almanac2027"
+        ],
         "mediaKey": "pleiades"
+      }
+    ],
+    "19": [
+      {
+        "type": "opposition",
+        "title": "Mars at Opposition",
+        "copy": "Around 15:00 UTC, Mars is opposite the Sun in Earth's sky. A favourable annual observing geometry; altitude and visibility still depend on latitude, horizon and weather.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "20": [
@@ -81,6 +131,16 @@
           "nasaEclipses2027"
         ],
         "mediaKey": "eclipse"
+      },
+      {
+        "type": "sky",
+        "title": "Moon near Jupiter",
+        "copy": "Jupiter passes 1.2° north of the Moon around 05:46 UTC. The bright Moon can wash out Jupiter’s satellites. Expose separately for the planet and the lunar disc.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "22": [
@@ -89,7 +149,19 @@
         "title": "Mars near Regulus",
         "copy": "Mars passes about 3.8° north of Regulus at 04:31 UTC. A wide-field pairing is possible where both are above the horizon; exact framing and visibility depend on location.",
         "fact": "Times are UTC; the local observing date may differ.",
-        "sourceIds": ["almanac2027"],
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      },
+      {
+        "type": "sky",
+        "title": "Mars near Regulus",
+        "copy": "Mars passes 3.8° north of Regulus around 04:31 UTC. Frame Mars with Regulus in Leo to compare their warm and cool colours.",
+        "fact": "Global alignment time. Check local darkness and altitude.",
+        "sourceIds": [
+          "almanac2027"
+        ],
         "mediaKey": "planets"
       }
     ],
@@ -103,54 +175,16 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
-      }
-    ],
-    "3": [
+      },
       {
         "type": "sky",
-        "title": "Mercury at greatest eastern elongation",
-        "copy": "Around 06:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the evening twilight; visibility depends on latitude and horizon.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "title": "Moon near Antares",
+        "copy": "Antares passes 0.4° north of the Moon around 06:09 UTC. Plan a pre-dawn composition if both objects clear your horizon.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
         "sourceIds": [
           "almanac2027"
         ],
         "mediaKey": "planets"
-      }
-    ],
-    "11": [
-      {
-        "type": "opposition",
-        "title": "Jupiter at Opposition",
-        "copy": "Around 00:00 UTC, Jupiter is opposite the Sun in Earth's sky. A favourable annual observing geometry; altitude and visibility still depend on latitude, horizon and weather.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "almanac2027"
-        ],
-        "mediaKey": "planets"
-      }
-    ],
-    "19": [
-      {
-        "type": "opposition",
-        "title": "Mars at Opposition",
-        "copy": "Around 15:00 UTC, Mars is opposite the Sun in Earth's sky. A favourable annual observing geometry; altitude and visibility still depend on latitude, horizon and weather.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "almanac2027"
-        ],
-        "mediaKey": "planets"
-      }
-    ],
-    "8": [
-      {
-        "type": "meteor",
-        "title": "Alpha Centaurids meteor shower peak",
-        "copy": "Predicted maximum around this UTC date. Best suited to southern latitudes; rates are variable. Ideal zenithal hourly rate about 6; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "imo2027"
-        ],
-        "mediaKey": "meteor"
       }
     ]
   },
@@ -184,13 +218,13 @@
   data.sources = { ...shared.sources, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 22 November 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 22 November 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -205,7 +239,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -217,7 +251,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

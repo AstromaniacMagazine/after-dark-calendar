@@ -13,7 +13,7 @@
 
   const sources = {
     ...shared.sources,
-    auditedAlmanac: { label: "Fred Espenak 2026 Sky Event Almanac", url: "https://astropixels.com/almanac/almanac21/almanac2026gmt.html", note: "December phases, solstice and meteor predictions rechecked 22 November 2026 against USNO and IMO. USNO phase times take precedence." },
+    auditedAlmanac: { label: "Fred Espenak 2026 Sky Event Almanac", url: "https://astropixels.com/almanac/almanac21/almanac2026gmt.html", note: "December phases, solstice and meteor predictions rechecked 16 December 2026 against USNO and IMO. USNO phase times take precedence." },
     usnoPhases: {
       label: "US Naval Observatory 2026 Moon phases",
       url: "https://aa.usno.navy.mil/calculated/moon/phases?year=2026",
@@ -74,6 +74,7 @@
     21: ["Pleiades (M45)", "Orion Nebula (M42)", "Rosette Nebula (NGC 2237)"],
     22: ["Ursids", "Moon", "Jupiter"],
     24: ["Cold Moon (Full Moon)", "Jupiter", "Pleiades (M45)"],
+    25: ["Moon", "Jupiter", "Orion Nebula (M42)"],
     27: ["Moon-Jupiter pairing", "Jupiter", "Orion Nebula (M42)"],
     30: ["Orion Nebula (M42)", "Horsehead Nebula (Barnard 33)", "Rosette Nebula (NGC 2237)"]
   };
@@ -103,16 +104,19 @@
     ],
     21: [
       event("sky", "December solstice", "The December solstice occurs at 20:50 UTC, marking winter in the Northern Hemisphere and summer in the Southern Hemisphere.", "Seasonal marker.", ["usnoSeasons", "nasaSkyCal"], media.sun),
-      event("sky", "Moon near the Pleiades", "The waxing Moon passes near the Pleiades late in the day UTC, creating a bright wide-field pairing.", "Moon-cluster pairing.", ["auditedAlmanac", "inSky"], media.pleiades)
+      event("sky", "Moon near the Pleiades", "The Pleiades pass about 1° south of the waxing Moon at 22:37 UTC. Bracket exposures to record both the lunar surface and the brighter stars.", "Moon-cluster pairing.", ["auditedAlmanac", "inSky"], media.pleiades)
     ],
     22: [
       event("meteor", "Ursid meteor shower peak", "The Ursids peak near 22:00 UTC with a typical zenithal hourly rate around 10. A roughly 96%-illuminated Moon severely reduces faint-meteor visibility in 2026.", "Best from northern latitudes despite strong moonlight.", ["imo2026", "nasaSkyCal"], media.meteor)
     ],
     24: [
-      event("moon", "Cold Moon (Full Moon)", "Full Moon occurs at 01:28 UTC. NASA also calls this a supermoon, an informal term for a full Moon near perigee. December's traditional name is the Cold Moon; bright moonlight limits faint deep-sky imaging.", "Moon phase marker.", ["usnoPhases", "nasaSkyCal", "nasaSvs", "astronomyEngine", "fullMoonNames", "nasaSupermoons"])
+      event("moon", "Cold Moon (Full Moon)", "Full Moon occurs at 01:28 UTC, about seven hours before lunar perigee at 08:30 UTC. NASA also calls this a supermoon, an informal term for a full Moon near perigee. December's traditional name is the Cold Moon; bright moonlight limits faint deep-sky imaging.", "Moon phase marker.", ["usnoPhases", "nasaSkyCal", "nasaSvs", "astronomyEngine", "fullMoonNames", "nasaSupermoons", "auditedAlmanac"])
+    ],
+    25: [
+      event("sky", "Moon near Pollux", "Pollux passes about 4.4° north of the Moon around 11:41 UTC. A wider frame can include both stars of the Gemini twins.", "Check local darkness and horizon.", ["auditedAlmanac"], media.planets)
     ],
     27: [
-      event("sky", "Moon and Jupiter", "The waning Moon passes Jupiter at 17:32 UTC. Local rise times determine the best viewing and imaging window.", "Moon-planet pairing.", ["auditedAlmanac", "inSky"], media.planets)
+      event("sky", "Moon and Jupiter", "Jupiter passes about 1.5° north of the waning Moon at 17:32 UTC. Regulus follows about 1.4° north at 22:44 UTC. Check local rise times for this three-object composition.", "Moon-planet pairing.", ["auditedAlmanac", "inSky"], media.planets)
     ],
     30: [
       event("moon", "Last Quarter Moon", "Last Quarter occurs at 18:59 UTC, returning darker evening skies for Orion, Horsehead and Rosette imaging.", "Moon phase marker.", ["usnoPhases", "nasaSkyCal", "nasaSvs", "astronomyEngine"])

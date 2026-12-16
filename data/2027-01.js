@@ -1,4 +1,4 @@
-// Audited 2026-10-27. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,50 @@
     "29": "Last Quarter 10:55 UTC"
   },
   "eventData": {
+    "3": [
+      {
+        "type": "sky",
+        "title": "Earth at Perihelion",
+        "copy": "At 02:33 UTC, Earth reaches perihelion. This orbital distance marker does not cause Earth's seasons.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "usnoSeasons2027"
+        ],
+        "mediaKey": "sun"
+      },
+      {
+        "type": "sky",
+        "title": "Venus at greatest western elongation",
+        "copy": "Around 19:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "4": [
+      {
+        "type": "meteor",
+        "title": "Quadrantids meteor shower peak",
+        "copy": "Predicted maximum near 03:25 UTC. Little lunar interference near New Moon. Ideal zenithal hourly rate about 80; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+        "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "imo2027"
+        ],
+        "mediaKey": "meteor"
+      },
+      {
+        "type": "sky",
+        "title": "Moon near Antares",
+        "copy": "Antares passes 0.3° north of the Moon around 16:34 UTC. Use a short exposure for the waning crescent and a longer frame for the orange supergiant.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "7": [
       {
         "type": "moon",
@@ -40,6 +84,18 @@
         "mediaKey": null
       }
     ],
+    "18": [
+      {
+        "type": "sky",
+        "title": "Moon near the Pleiades",
+        "copy": "The Pleiades pass 1.1° south of the Moon around 08:46 UTC. Allow extra space around the cluster. Moonlight will hide most of its faint blue dust.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "pleiades"
+      }
+    ],
     "22": [
       {
         "type": "moon",
@@ -53,6 +109,30 @@
         "mediaKey": null
       }
     ],
+    "24": [
+      {
+        "type": "sky",
+        "title": "Moon near Jupiter and Regulus",
+        "copy": "Jupiter passes about 1.5° north of the Moon at 00:24 UTC; Regulus is nearby later in the morning. The bright waning gibbous Moon favours a short-exposure or wide-field pairing over faint deep-sky work. Check local visibility.",
+        "fact": "Apparent separation and local visibility vary by observing site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "28": [
+      {
+        "type": "sky",
+        "title": "Moon near Spica",
+        "copy": "Spica passes 2.9° north of the Moon around 07:55 UTC. Look for the blue-white star beside the waning Moon. A wide frame can include both.",
+        "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "29": [
       {
         "type": "moon",
@@ -64,57 +144,13 @@
         ],
         "mediaKey": null
       }
-    ],
-    "3": [
-      {
-        "type": "sky",
-        "title": "Earth at Perihelion",
-        "copy": "At 02:33 UTC, Earth reaches perihelion. This orbital distance marker does not cause Earth's seasons.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "usnoSeasons2027"
-        ],
-        "mediaKey": "sun"
-      },
-      {
-        "type": "sky",
-        "title": "Venus at greatest western elongation",
-        "copy": "Around 19:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "almanac2027"
-        ],
-        "mediaKey": "planets"
-      }
-    ],
-    "24": [
-      {
-        "type": "sky",
-        "title": "Moon near Jupiter and Regulus",
-        "copy": "Jupiter passes about 1.5° north of the Moon at 00:24 UTC; Regulus is nearby later in the morning. The bright waning gibbous Moon favours a short-exposure or wide-field pairing over faint deep-sky work. Check local visibility.",
-        "fact": "Apparent separation and local visibility vary by observing site.",
-        "sourceIds": ["almanac2027"],
-        "mediaKey": "planets"
-      }
-    ],
-    "4": [
-      {
-        "type": "meteor",
-        "title": "Quadrantids meteor shower peak",
-        "copy": "Predicted maximum near 03:30 UTC. Little lunar interference near New Moon. Ideal zenithal hourly rate about 80; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
-        "fact": "Times and dates are UTC; local visibility depends on your location.",
-        "sourceIds": [
-          "imo2027"
-        ],
-        "mediaKey": "meteor"
-      }
     ]
   },
   "monthIntel": [
     {
       "day": 4,
       "title": "Quadrantids meteor shower peak",
-      "text": "Predicted maximum near 03:30 UTC. Little lunar interference near New Moon. Ideal zenithal hourly rate about 80; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+      "text": "Predicted maximum near 03:25 UTC. Little lunar interference near New Moon. Ideal zenithal hourly rate about 80; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
       "imageKey": "meteor"
     },
     {
@@ -124,10 +160,10 @@
       "imageKey": "milkyWay"
     },
     {
-      "day": 3,
-      "title": "Earth at Perihelion",
-      "text": "At 02:33 UTC, Earth reaches perihelion. This orbital distance marker does not cause Earth's seasons.",
-      "imageKey": "sun"
+      "day": 18,
+      "title": "Moon near the Pleiades",
+      "text": "The Pleiades pass 1.1° south of the Moon around 08:46 UTC. Allow extra space around the cluster. Moonlight will hide most of its faint blue dust.",
+      "imageKey": "pleiades"
     },
     {
       "day": 3,
@@ -137,16 +173,16 @@
     }
   ]
 };
-  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/calculated/seasons?year=2027&tz=0&dst=false", "note": "Exact UT season and Earth apsis times, checked 22 November 2026. Takes precedence over the older rounded almanac."}, ...{
+  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."}, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
-    "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 22 November 2026. Local dates may differ."
+    "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 22 November 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -161,7 +197,7 @@
   "phaseDiagrams": {
     "label": "Astronomy Engine lunar calculations",
     "url": "https://github.com/cosinekitty/astronomy",
-    "note": "2027 thumbnails are illustrative phase diagrams rather than dated NASA photographs. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
+    "note": "Moon thumbnails illustrate the calculated phase. Illumination, lunar distance and local positions are calculated with Astronomy Engine."
   }
 } };
   data.articleData = shared.articleData;
@@ -173,7 +209,7 @@
     delete event.mediaKey;
   }
   data.monthIntel = data.monthIntel.map(item => ({ day: item.day, title: item.title,
-    text: item.text.split(". ")[0] + ".", image: shared.media[item.imageKey].src, alt: item.title }));
+    text: item.text.split(". ")[0].replace(/\.$/, "") + ".", image: shared.media[item.imageKey].src, alt: item.title }));
   window.AMC_MONTH_DATA = window.AMC_MONTH_DATA || {};
   window.AMC_MONTH_DATA[data.id] = data;
 })();

@@ -1,11 +1,14 @@
 {
   "checked": "2026-10-27",
   "rechecked": {
-    "date": "2026-11-08",
-    "scope": "November and December 2026, January 2027: lunar phase instants and the December solstice/perihelion matched the live USNO APIs; meteor peak predictions were rechecked against IMO 2026/2027 calendars. November and December full-Moon supermoon designations matched NASA.",
+    "date": "2026-12-16",
+    "scope": "All 49 primary phases and six seasonal and apsis times compared with USNO. Shower dates reviewed against IMO Table 5 and individual predictions. Eclipse dates and types checked against NASA, UT times and pairings against the Sky Event Almanac. December 2026 phases and solstice also matched USNO.",
     "usnoPhases": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
     "usnoSeasons": "https://aa.usno.navy.mil/api/seasons?year=2027",
-    "imo2027": "https://www.imo.net/files/meteor-shower/cal2027.pdf"
+    "imo2027": "https://www.imo.net/files/meteor-shower/cal2027.pdf",
+    "almanac": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
+    "solar": "https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html",
+    "lunar": "https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html"
   },
   "phases": [
     {
@@ -518,6 +521,14 @@
       "Bright waning moonlight strongly reduces faint-meteor visibility."
     ],
     [
+      4,
+      24,
+      "Pi Puppids",
+      null,
+      null,
+      "This southern shower is variable. A bright waning Moon limits faint trails."
+    ],
+    [
       5,
       6,
       "Eta Aquariids",
@@ -526,12 +537,36 @@
       "Near New Moon; southern and tropical locations are favoured before dawn."
     ],
     [
+      5,
+      11,
+      "Eta Lyrids",
+      null,
+      3,
+      "A minor northern shower. Look after moonset when the radiant is high."
+    ],
+    [
       6,
       22,
       "June Bootids",
       null,
       null,
       "Activity is uncertain and bright waning moonlight interferes."
+    ],
+    [
+      7,
+      10,
+      "July Pegasids",
+      null,
+      3,
+      "A minor shower best attempted after moonset in a dark sky."
+    ],
+    [
+      7,
+      28,
+      "July Gamma Draconids",
+      null,
+      5,
+      "This minor northern shower can produce short bursts, with no guarantee of enhanced activity."
     ],
     [
       7,
@@ -551,9 +586,17 @@
     ],
     [
       8,
+      8,
+      "Eta Eridanids",
+      null,
+      3,
+      "A minor shower that favours a dark pre-dawn sky."
+    ],
+    [
+      8,
       13,
       "Perseids",
-      "08:00â€“10:00",
+      "08:00–10:00",
       110,
       "The waxing gibbous Moon interferes until moonset; favour the later dark hours."
     ],
@@ -572,6 +615,22 @@
       "15:30",
       6,
       "Near New Moon; best from northern latitudes."
+    ],
+    [
+      9,
+      10,
+      "September Epsilon Perseids",
+      "00:00",
+      8,
+      "Distinct from the August Perseids. Aim for the hours after moonset."
+    ],
+    [
+      10,
+      6,
+      "October Camelopardalids",
+      "11:00",
+      5,
+      "A faint northern shower. Watch during local darkness on adjacent nights."
     ],
     [
       10,
@@ -622,12 +681,36 @@
       "Possible modelled dust-trail enhancement; unconfirmed, and bright moonlight reduces visible rates."
     ],
     [
+      11,
+      28,
+      "November Orionids",
+      null,
+      3,
+      "A minor stream separate from the October Orionids. New Moon helps this year."
+    ],
+    [
+      12,
+      2,
+      "Phoenicids",
+      null,
+      null,
+      "An unpredictable southern shower. The young Moon leaves much of the night dark."
+    ],
+    [
       12,
       6,
       "Andromedids",
       null,
       null,
       "Possible 1649 dust-trail display with no reliable rate or hour; may not occur."
+    ],
+    [
+      12,
+      9,
+      "Sigma Hydrids",
+      null,
+      7,
+      "The waxing Moon hampers faint meteors. Try the hours after moonset."
     ],
     [
       12,
@@ -649,13 +732,13 @@
   "sources": {
     "usnoPhases2027": {
       "label": "US Naval Observatory 2027 Moon phases",
-      "url": "https://aa.usno.navy.mil/calculated/moon/phases?year=2027",
-      "note": "Primary phase instants in Universal Time, checked 27 October 2026. Local dates may differ."
+      "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
+      "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
     },
     "almanac2027": {
       "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
       "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-      "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 27 October 2026."
+      "note": "Primary planetary and seasonal calculations. Hour-only entries are approximate; phase times use USNO. Checked 16 December 2026."
     },
     "imo2027": {
       "label": "International Meteor Organization 2027 Meteor Shower Calendar",
@@ -674,8 +757,8 @@
     },
     "usnoSeasons2027": {
       "label": "US Naval Observatory 2027 seasons and apsides",
-      "url": "https://aa.usno.navy.mil/calculated/seasons?year=2027&tz=0&dst=false",
-      "note": "Exact UT season and Earth apsis times, checked 27 October 2026. Takes precedence over the older rounded almanac."
+      "url": "https://aa.usno.navy.mil/api/seasons?year=2027",
+      "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."
     }
   },
   "seasons": [

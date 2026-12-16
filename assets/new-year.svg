@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 98">
+  <defs><g id="burst" fill="none" stroke-linecap="round" stroke-width="4">
+    <path d="M0-10v-19M10 0h19M0 10v19M-10 0h-19M7-7l16-16M7 7l16 16M-7 7l-16 16M-7-7l-16-16"/>
+    <path stroke-dasharray="1 9" d="m6-15 6-15m3 24 15-6m-15 18 15 6M6 15l6 15M-6 15l-6 15m-3-24-15 6m15-18-15-6m24-3-6-15"/>
+  </g></defs>
+  <use href="#burst" transform="translate(66 34)" stroke="#f4a526"/>
+  <use href="#burst" transform="translate(26 57) scale(.72)" stroke="#13b8ad"/>
+  <use href="#burst" transform="translate(74 78) scale(.49)" stroke="#f16676"/>
+</svg>
