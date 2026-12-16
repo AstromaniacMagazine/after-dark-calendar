@@ -23,7 +23,7 @@ try{
   if(mobile)await page.waitForTimeout(450);
   assert.equal(await page.locator('.amc-day[data-day="8"]').getAttribute('aria-expanded'),'true',`${mobile?'mobile':'desktop'} Today did not expand`);
   assert.equal(await page.locator('#amc-today-button').isDisabled(),true,'Today should only disable when already expanded');
-  if(!mobile){await page.locator('[data-month-next]').first().click();await page.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar').dataset.month==='2026-12');await page.locator('#amc-today-button').click();await page.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar').dataset.month==='2026-11');assert.equal(await page.locator('.amc-day[data-day="8"]').getAttribute('aria-expanded'),'true','Cross-month Today did not expand');}
+  if(!mobile){await page.locator('.amc-day[data-day="8"] .amc-minimise').click();await page.locator('.amc-day[data-day="10"]').click();await page.locator('[data-month-next]').first().click();await page.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar').dataset.month==='2026-12');await page.locator('#amc-today-button').click();await page.waitForFunction(()=>document.querySelector('#amc-after-dark-calendar').dataset.month==='2026-11');assert.equal(await page.locator('.amc-day[aria-expanded="true"]').count(),0,'Cross-month Today must clear expanded days');assert.match(await page.locator('.amc-detail-date').textContent(),/8 November/);}
   await context.close();
  }
  console.log('Today regression passed: current-month desktop/mobile and cross-month desktop navigation.');

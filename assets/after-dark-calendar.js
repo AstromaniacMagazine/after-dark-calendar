@@ -210,6 +210,10 @@
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
   const targetTracks = new WeakMap();
   let closePicker = null;
+  let pendingWeatherRender = false;
+  let targetIndex = catalogueIndex([]);
+  let indexRequest = null;
+  let catalogueReady = false;
 
   boot();
 
@@ -246,6 +250,8 @@
     root.addEventListener("click", event => {
       const trigger = event.target.closest(".amc-choose-targets");
       if (trigger) openTargetPicker(trigger);
+      const cardButton = event.target.closest(".amc-card-chart");
+      if (cardButton && !cardButton.disabled) toggleTarget(targetMeta(cardButton.dataset.chartName));
       if (event.target.closest(".amc-chart-location-action")) els.manualInput.focus();
     });
     els.locationResults?.addEventListener("keydown", handleLocationKeys);
@@ -298,7 +304,11 @@
   }
 
   async function showMonth(monthId, options = {}) {
+    const request = (state.monthRequest || 0) + 1;
+    state.monthRequest = request;
     const data = await loadMonthData(monthId);
+    if (request !== state.monthRequest) return;
+    closePicker?.();
     setMonthData(data, monthId);
     state.selectedDay = validDay(options.selectedDay) ? Number(options.selectedDay) : initialSelectedDay();
     state.expandedDay = null;
@@ -379,6 +389,7 @@
   }
 
   function refreshLivePanels() {
+    if (closePicker) { pendingWeatherRender = true; return; }
     renderDetail();
     refreshExpandedDay();
   }
@@ -530,7 +541,7 @@
       card.addEventListener("click", event => {
         if (event.target.closest(".amc-weather-segments i")) return;
         if (mobileCarousel) {
-          if (event.target.closest("a, button, input")) return;
+          if (event.target.closest("a, button, input, .amc-target-picker")) return;
           const day = Number(card.dataset.day);
           beginMobileNavigation(day, true);
           return;
@@ -597,6 +608,7 @@
     state.mobileScrollFrame = window.requestAnimationFrame(() => {
       state.mobileScrollFrame = null;
       if (state.inlineHorizontalTouch?.scroller === els.grid && state.inlineHorizontalTouch.axis === "x") return;
+      if (closePicker) return;
       if (!state.mobileNavigationTarget && !state.mobileMonthTransition) {
         const closest = closestMobileSlide();
         if (closest?.slide.classList.contains("amc-month-edge") && closest.distance < closest.slide.offsetWidth * .24) {
@@ -624,7 +636,7 @@
 
   function settleMobileDayScroll() {
     state.mobileSnapTimer = null;
-    if (!isMobileCarousel() || state.mobileMonthTransition || state.mobileNavigationTarget) return;
+    if (closePicker || !isMobileCarousel() || state.mobileMonthTransition || state.mobileNavigationTarget) return;
     const closest = closestMobileSlide();
     if (!closest) return;
     if (closest.slide.classList.contains("amc-month-edge")) {
@@ -643,6 +655,7 @@
   }
 
   function handleMobileDayKeydown(event) {
+    if (event.target.closest(".amc-target-picker")) return;
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
@@ -657,6 +670,7 @@
 
   function activateMobileDay(day, railSmooth = true) {
     if (!isMobileCarousel() || !validDay(day)) return;
+    if (state.selectedDay !== day) closePicker?.();
     const previous = els.grid.querySelector(".amc-day.is-mobile-active");
     const next = els.grid.querySelector(`.amc-day[data-day="${day}"]`);
     if (!next) return;
@@ -1202,7 +1216,7 @@
 
   function handleInlineHorizontalTouchStart(event) {
     if (root.dataset.inline !== "true" || !isMobileCarousel() || event.touches.length !== 1) return;
-    if (event.target instanceof Element && event.target.closest(".amc-target-list")) return;
+    if (event.target instanceof Element && event.target.closest(".amc-target-list, .amc-target-picker, .amc-choose-targets")) return;
     const scroller = event.target instanceof Element
       ? event.target.closest(".amc-mobile-day-rail, .amc-grid, .amc-bottom-day-nav")
       : null;
@@ -1466,12 +1480,11 @@
       // Below this breakpoint the detail stacks above recommendations, so
       // growing it would move the very section we are trying to align with.
       if (window.innerWidth < 1321) return;
+      lockCalendarRow();
       const leftBottom = els.recommendations.getBoundingClientRect().bottom;
       const rightBottom = els.detail.getBoundingClientRect().bottom;
-      const remainingForecast = Math.max(0, grid.scrollHeight - grid.clientHeight);
-      const available = Math.max(0, leftBottom - rightBottom);
-      const extra = Math.min(remainingForecast, available);
-      if (extra > 1) grid.style.maxHeight = `${Math.round(520 + extra)}px`;
+      const space = grid.clientHeight + leftBottom - rightBottom;
+      grid.style.maxHeight = Math.max(160, Math.floor(space)) + "px";
     });
   }
 
@@ -1520,6 +1533,8 @@
     const addTarget = (name, requireDistinctGroup = true, requireGoodAltitude = true, limit = 3) => {
       if (selected.length >= limit || selected.includes(name)) return false;
       const meta = targetMeta(name);
+      if (!meta || (!Number.isFinite(meta.ra) && (!meta.body || meta.body === "Sun"))) return false;
+      if (selected.some(previous => targetMeta(previous) === meta)) return false;
       const group = targetGroup(name, meta);
       if (requireDistinctGroup && groups.has(group)) return false;
       const observing = targetObserving(meta, day);
@@ -1613,7 +1628,7 @@
   }
 
   function isSpecificTarget(name) {
-    return typeof name === "string" && name.trim() && !/^(bright clusters|bright meteors|meteor watch|late-summer meteors|dark sky|twilight sky|twilight planets|moon-free morning sky|southern galaxy target|lunar disc|craters?)$/i.test(String(name).trim());
+    return typeof name === "string" && name.trim().length > 0 && !/^(bright clusters|bright meteors|meteor watch|late-summer meteors|dark sky|twilight sky|twilight planets|moon-free morning sky|southern galaxy target|lunar disc|craters?)$/i.test(String(name).trim());
   }
 
   function uniqueTargetNames(names) {
@@ -1695,6 +1710,7 @@
       <span class="amc-target-copy">
         <span class="amc-target-type">${escapeHtml(target.type)}</span>
         <span class="amc-target-name">${escapeHtml(target.name)}</span>
+        ${chartButton(target)}
       </span>
       <span class="amc-target-facts">
         <span><em>Highest point</em><strong>${escapeHtml(target.best)}</strong></span>
@@ -1778,11 +1794,12 @@
     const A = window.Astronomy;
     const observer = new A.Observer(state.lat, state.lon, 0);
     const { startMs, endMs } = timeline;
-    const eq = targetEquator(target, new Date((startMs + endMs) / 2));
+    const eq = target.body ? null : targetEquator(target, new Date((startMs + endMs) / 2));
     const samples = Array.from({ length: chartSampleCount + 1 }, (_, step) => {
       const fraction = step / chartSampleCount;
       const date = new Date(startMs + fraction * (endMs - startMs));
-      const altitude = A.Horizon(date, observer, eq.ra, eq.dec, "normal").altitude;
+      const altitude = target.body ? bodyAltitude(A.Body[target.body], date, observer)
+        : A.Horizon(date, observer, eq.ra, eq.dec, "normal").altitude;
       return { hour: fraction * chartDurationHours, altitude };
     });
     const segments = visibleSegments(samples);
@@ -1814,7 +1831,7 @@
 
   function moonChart(skyInfo, nightInfo, compact, day) {
     const title = `<div class="amc-chart-head"><h3>Moon &amp; Target Altitude</h3>
-      <button type="button" class="amc-choose-targets" aria-expanded="false" aria-label="Choose up to two deep-sky targets">${pickerLabel()}</button></div>`;
+      <button type="button" class="amc-choose-targets" aria-expanded="false" aria-label="Choose up to two chart targets">${pickerLabel()}</button></div>`;
     const start = `<section class="amc-chart" data-chart-day="${day}" data-compact="${compact}">${title}`;
     if (!state.hasLocation) {
       return `${start}<span class="amc-chart-location-prompt"><button type="button" class="amc-chart-location-action">Set your location to unlock this chart</button><span>Enter a city or use your current location to see local altitude curves and darkness.</span></span></section>`;
@@ -1836,69 +1853,145 @@
     scheduleEmbedResize();
   }
 
+  function normaliseTarget(text) {
+    return text.toLowerCase().replace(/messier/g, "m").replace(/caldwell/g, "c")
+      .replace(/barnard/g, "b").replace(/[^a-z0-9]/g, "").replace(/^([a-z]+)0+(?=\d)/, "$1");
+  }
+
+  function indexTarget(target, aliases = []) {
+    const keys = new Set([target.name, ...target.name.split(/[()]/), ...aliases].map(normaliseTarget).filter(Boolean));
+    return { target, keys: [...keys] };
+  }
+
+  function catalogueIndex(rows) {
+    const entries = chartCatalogue.map(t => indexTarget(t));
+    const byCode = new Map();
+    for (const entry of entries) {
+      for (const key of entry.keys) if (/^(m|ngc|ic|b)\d+[a-z]?$/.test(key)) byCode.set(key, entry);
+    }
+    for (const [id, ra, dec, m, type, names, aliases] of rows) {
+      const codes = m ? ["M" + m, id] : [id];
+      const common = names.split(",").filter(Boolean);
+      const keys = [...codes, ...common, ...aliases.split(",")];
+      const existing = byCode.get(normaliseTarget(codes[0])) || byCode.get(normaliseTarget(id));
+      if (existing) {
+        existing.keys.push(...keys.map(normaliseTarget).filter(Boolean));
+        continue;
+      }
+      const designation = [...new Set(codes)].join(" · ");
+      const name = common[0] ? `${common[0]} (${designation})` : designation;
+      entries.push(indexTarget({ name, ra, dec, type }, keys));
+    }
+    return entries;
+  }
+
+  function loadTargetIndex() {
+    if (!indexRequest) {
+      const url = new URL("data/openngc.json", assetBase || document.baseURI);
+      url.searchParams.set("v", assetVersion);
+      indexRequest = fetch(url, { credentials: "omit" }).then(response => {
+        if (!response.ok) throw new Error("Catalogue unavailable");
+        return response.json();
+      }).then(rows => {
+        targetIndex = catalogueIndex(rows);
+      }).catch(error => {
+        indexRequest = null;
+        throw error;
+      });
+    }
+    return indexRequest;
+  }
+
+  function findTargets(query) {
+    const term = normaliseTarget(query);
+    if (!term) return [];
+    const exact = [], prefix = [], partial = [];
+    for (const {target, keys} of targetIndex) {
+      if (keys.includes(term)) exact.push(target);
+      else if (prefix.length < 8 && keys.some(k => k.startsWith(term))) prefix.push(target);
+      else if (term.length >= 3 && partial.length < 8 && keys.some(k => k.includes(term))) partial.push(target);
+    }
+    return [...exact, ...prefix, ...partial].slice(0, 8);
+  }
+
+  function chartButton(target) {
+    const meta = targetMeta(target.name);
+    if (!meta) return "";
+    const selected = state.chartTargets.includes(meta);
+    const moon = meta.body === "Moon";
+    const label = moon ? "Moon plotted" : selected ? "Remove" : "+ Chart";
+    return `<button class="amc-card-chart" type="button" data-chart-name="${escapeHtml(meta.name)}"
+      aria-label="${moon ? "Moon already plotted" : (selected ? "Remove " : "Add ") + escapeHtml(meta.name) + (selected ? " from chart" : " to chart")}"
+      ${moon || (!selected && state.chartTargets.length >= 2) ? "disabled" : ""}>${label}</button>`;
+  }
+
+  function toggleTarget(target) {
+    if (!target || target.body === "Moon") return;
+    if (state.chartTargets.includes(target)) state.chartTargets = state.chartTargets.filter(t => t !== target);
+    else if (state.chartTargets.length < 2) state.chartTargets.push(target);
+    else return;
+    refreshChartTargets();
+    root.querySelectorAll(".amc-card-chart").forEach(button => {
+      const focused = document.activeElement === button;
+      const parent = button.parentElement;
+      button.outerHTML = chartButton({name: button.dataset.chartName});
+      if (focused) parent.querySelector(".amc-card-chart").focus({preventScroll:true});
+    });
+  }
+
   function openTargetPicker(trigger) {
     if (closePicker) {
       const same = trigger.getAttribute("aria-expanded") === "true";
       closePicker();
       if (same) return;
     }
+    const chart = trigger.closest(".amc-chart");
+    if (isMobileCarousel()) window.clearTimeout(state.mobileSnapTimer);
+    const day = Number(chart.dataset.chartDay);
+    const suggestions = targetSuggestions(day, dayEvents(day), moonForDay(day))
+      .map(item => ({name: item.name, target: targetMeta(item.name)}));
     const panel = document.createElement("div");
     panel.className = "amc-target-picker";
     panel.id = "amc-target-picker";
     panel.setAttribute("role", "group");
-    panel.setAttribute("aria-label", "Deep-sky targets");
-    panel.innerHTML = `<div class="amc-picker-top"><strong>Deep-sky targets</strong><button type="button">Done</button></div>
-      <input type="search" aria-label="Find a target" placeholder="Search name or catalogue ID" autocomplete="off">
-      <span role="status"></span><div class="amc-picker-options"></div>`;
-    root.append(panel);
-    // Use the top layer so the carousel and the host page cannot crop the list.
-    if (panel.showPopover) {
-      panel.setAttribute("popover", "manual");
-      panel.showPopover();
-    }
+    panel.setAttribute("aria-label", "Chart targets");
+    panel.innerHTML = `<div class="amc-picker-top"><input type="search" aria-label="Find a target"
+      placeholder="Name or ID, e.g. M42" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button">Done</button></div><div class="amc-picker-options"></div>`;
+    chart.querySelector(".amc-chart-head").append(panel);
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-controls", panel.id);
     const search = panel.querySelector("input");
     const done = panel.querySelector("button");
     const list = panel.querySelector(".amc-picker-options");
-    const status = panel.querySelector("[role=status]");
-    const normalise = str => str.toLowerCase().replace(/messier/g, "m").replace(/[^a-z0-9]/g, "");
+    let matches = [], failed = false;
     function options() {
       const chosen = state.chartTargets;
-      const query = normalise(search.value);
-      const remaining = chartCatalogue.filter(t => !chosen.includes(t) && normalise(t.name + " " + t.type).includes(query));
-      status.textContent = chosen.length === 2 ? "Two selected. Untick one to swap it."
-        : !remaining.length && query ? "No other matches." : "Choose up to two. Times are local.";
-      list.innerHTML = [...chosen, ...remaining].map(target => {
-        const index = chosen.indexOf(target);
-        return `<label><input type="checkbox" value="${chartCatalogue.indexOf(target)}"${index >= 0 ? " checked" : chosen.length === 2 ? " disabled" : ""}>
-          <span>${escapeHtml(target.name)}<small>${escapeHtml(target.type)}</small></span></label>`;
-      }).join("");
+      const query = search.value.trim();
+      const label = query ? "Matches" : "Tonight’s suggestions";
+      const items = query ? findTargets(query).map(target => ({name: target.name, target})) : suggestions;
+      matches = [];
+      function row({name, target}, selected) {
+        const moon = target?.body === "Moon";
+        const disabled = !target || moon || (!selected && chosen.length >= 2);
+        const action = selected ? "Remove" : moon ? "Plotted" : "+";
+        return `<button type="button" data-pick="${matches.push(target)-1}" ${disabled ? "disabled" : ""}
+          aria-label="${selected ? "Remove" : moon ? "Already plotted" : "Add"} ${escapeHtml(name)}">
+          <span>${escapeHtml(name)}</span><b>${action}</b></button>`;
+      }
+      const remaining = items.filter(item => !chosen.includes(item.target));
+      const message = failed ? "Catalogue offline. Showing local matches." : indexRequest && !catalogueReady ? "Searching…" : "No other matches";
+      list.innerHTML = chosen.map(target => row({name: target.name, target}, true)).join("") +
+        (chosen.length === 2 ? '<small role="status">Remove a target to add another.</small>' :
+        `<small role="status">${remaining.length ? label : message}</small>${remaining.map(item => row(item, false)).join("")}`);
+      search.disabled = chosen.length === 2;
       list.scrollTop = 0;
-    }
-    function position() {
-      if (!trigger.isConnected || !trigger.getClientRects().length) return closePicker?.();
-      const rect = trigger.getBoundingClientRect();
-      const viewport = window.visualViewport;
-      const top = viewport?.offsetTop || 0;
-      const bottom = top + (viewport?.height || innerHeight);
-      if (rect.bottom < top || rect.top > bottom) return closePicker?.();
-      const below = bottom - rect.bottom - 14;
-      const above = rect.top - top - 14;
-      const down = below >= 300 || below >= above;
-      const space = Math.max(180, down ? below : above);
-      panel.style.maxHeight = Math.min(space, 396) + "px";
-      panel.style.left = Math.max(8, Math.min(rect.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8)) + "px";
-      panel.style.top = Math.max(top + 6, Math.min(bottom - panel.offsetHeight - 6, down ? rect.bottom + 5 : rect.top - panel.offsetHeight - 5)) + "px";
     }
     function dismiss(event) {
       if (!panel.contains(event.target) && !trigger.contains(event.target)) closePicker?.();
     }
     function escape(event) {
       if (event.key === "Escape") closePicker?.(true);
-    }
-    function follow(event) {
-      if (!panel.contains(event.target)) position();
     }
     const observer = new MutationObserver(() => {
       if (!trigger.isConnected) closePicker?.();
@@ -1907,41 +2000,47 @@
     closePicker = (restore = false) => {
       observer.disconnect();
       document.removeEventListener("pointerdown", dismiss, true);
-      document.removeEventListener("focusin", dismiss);
       document.removeEventListener("keydown", escape);
-      window.removeEventListener("scroll", follow, true);
-      window.removeEventListener("resize", position);
-      window.visualViewport?.removeEventListener("resize", position);
       panel.remove();
       trigger.setAttribute("aria-expanded", "false");
       trigger.removeAttribute("aria-controls");
       closePicker = null;
-      if (restore) trigger.focus({ preventScroll: true });
+      if (restore && trigger.isConnected) trigger.focus({preventScroll:true});
+      if (pendingWeatherRender) {
+        pendingWeatherRender = false;
+        renderAll();
+      }
     };
     document.addEventListener("pointerdown", dismiss, true);
-    document.addEventListener("focusin", dismiss);
     document.addEventListener("keydown", escape);
-    window.addEventListener("scroll", follow, true);
-    window.addEventListener("resize", position);
-    window.visualViewport?.addEventListener("resize", position);
-    done.onclick = () => closePicker(true);
-    search.oninput = () => { options(); position(); };
-    list.onchange = event => {
-      const target = chartCatalogue[Number(event.target.value)];
-      if (!target) return;
-      const chosen = state.chartTargets.filter(t => t !== target);
-      if (event.target.checked && chosen.length < 2) chosen.push(target);
-      state.chartTargets = chosen;
+    done.onclick = () => closePicker?.(true);
+    search.oninput = options;
+    panel.addEventListener("keydown", event => {
+      event.stopPropagation();
+      if (event.key === "Escape") escape(event);
+      if (event.key === "Enter" && event.target === search) {
+        event.preventDefault();
+        list.querySelector('button:not([disabled])[aria-label^="Add "]')?.click();
+      }
+    });
+    list.onclick = event => {
+      const button = event.target.closest("button[data-pick]");
+      if (!button || button.disabled) return;
+      const keyboard = event.detail === 0;
+      toggleTarget(matches[Number(button.dataset.pick)]);
       search.value = "";
       options();
-      refreshChartTargets();
-      position();
-      const next = list.querySelector("input:checked") || done;
-      next.focus({ preventScroll: true });
+      if (keyboard) (search.disabled ? done : search).focus({preventScroll:true});
     };
     options();
-    position();
-    (matchMedia("(pointer: coarse)").matches ? done : search).focus({ preventScroll: true });
+    if (!catalogueReady) loadTargetIndex().then(() => {
+      catalogueReady = true;
+      if (panel.isConnected && search.value) options();
+    }).catch(() => {
+      failed = true;
+      if (panel.isConnected && search.value) options();
+    });
+    if (matchMedia("(pointer: fine)").matches && !search.disabled) search.focus({preventScroll:true});
   }
 
   function chartNightLabels(nightInfo) {
@@ -2226,9 +2325,12 @@
       state.weatherUpdatedAt = new Date();
       saveLocation();
       if (timeZoneChanged) recalculateLocationData();
-      renderCalendar();
-      renderDetail();
-      renderRecommendations();
+      if (closePicker) pendingWeatherRender = true;
+      else {
+        renderCalendar();
+        renderDetail();
+        renderRecommendations();
+      }
       scheduleWeatherRefresh();
     } catch {
       if (requestId !== state.weatherRequestId) return;
@@ -2492,7 +2594,9 @@
     panel.style.right = "auto";
     const height = Math.max(300, own.height * 2 + gap + 14);
     panel.style.height = `${height}px`;
-    panel.style.top = `${Math.abs(own.bottom - grid.bottom) < 2 ? own.height - height - button.clientTop : -button.clientTop}px`;
+    // A two-row panel may also overrun the grid from the penultimate row.
+    const top = Math.max(grid.top, Math.min(own.top, grid.bottom - height));
+    panel.style.top = `${top - own.top - button.clientTop}px`;
   }
 
   function goToAdjacentMonth(direction) {
@@ -2511,9 +2615,8 @@
       else selectDay(today.getDate());
       return;
     }
-    return showMonth(todayId, { selectedDay: today.getDate(), direction: todayId < state.monthId ? -1 : 1 })?.then(() => {
-      if (!isMobileCarousel() && state.expandedDay !== today.getDate()) selectDay(today.getDate());
-    });
+    // Returning across months selects today without opening a desktop overlay.
+    return showMonth(todayId, { selectedDay: today.getDate(), direction: todayId < state.monthId ? -1 : 1 });
   }
 
   function goToTodayFromBottom() {

@@ -3861,30 +3861,55 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 .amc-chart-key i { width:20px; border-top:3px solid var(--track); flex-shrink:0; }
 .amc-chart-key > span:nth-child(2) i { border-top-style:dashed; }
 .amc-chart-key > span:nth-child(3) i { border-top-style:dotted; }
+
+.amc-chart-head { position:relative; }
+.amc-chart:has(.amc-target-picker) { position:relative; z-index:5; }
 .amc-sky-calendar .amc-target-picker {
-  position:fixed; z-index:2147483646; inset:auto; width:min(324px,calc(100vw - 16px)); height:auto;
-  margin:0; padding:12px; border-radius:14px; border:1px solid var(--line-strong);
-  display:flex; flex-direction:column; gap:8px; color:var(--text); background:var(--panel);
-  box-shadow:0 12px 40px #0004,0 2px 6px #0002; text-align:left; font-size:14px; line-height:1.3; color-scheme:light;
+  position:absolute; z-index:10; inset:calc(100% + 4px) -7px auto;
+  margin:0; padding:7px; border-radius:12px; border:1px solid var(--line-strong);
+  color:var(--text); background:var(--panel); box-shadow:0 8px 20px #0003;
+  text-align:left; font-size:13px; font-weight:500; line-height:1.25; color-scheme:light;
 }
 .amc-sky-calendar:not([data-theme="light"]) .amc-target-picker { color-scheme:dark; }
 .amc-target-picker input[type=search] {
-  width:100%; margin:0; padding:7px 9px; font:inherit; font-size:16px; color:inherit;
-  background:transparent; border:1px solid var(--line-strong); border-radius:7px;
+  min-width:0; flex:1; height:36px; margin:0; padding:6px 8px; font:inherit;
+  font-size:16px; color:inherit; background:transparent; border:1px solid var(--line-strong);
+  border-radius:7px; text-transform:none; letter-spacing:normal;
 }
 .amc-target-picker input::placeholder { color:var(--muted); }
-.amc-target-picker [role=status] { color:var(--muted); font-size:12px; }
-.amc-picker-options { overflow-y:auto; overscroll-behavior:contain; min-height:0; scroll-padding-block:6px; }
-.amc-picker-options label {
-  display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; padding:6px 8px;
-  font-size:14px; font-weight:600; color:inherit; border-radius:7px;
+.amc-picker-options {
+  max-height:min(225px,45svh); overflow:auto; overscroll-behavior:contain;
+  touch-action:pan-y; padding:2px; margin-top:3px;
 }
-.amc-picker-options small { display:block; color:var(--muted); font-size:11px; font-weight:400; }
-.amc-picker-options input { accent-color:var(--accent); width:17px; height:17px; flex-shrink:0; margin:0; }
-.amc-picker-options label:hover,.amc-picker-options label:has(:checked) { background:color-mix(in srgb,var(--accent) 12%,transparent); }
-.amc-picker-options label:has(:disabled) { opacity:.62; cursor:default; }
+.amc-picker-options small { display:block; padding:5px 4px; color:var(--muted); font-size:12px; font-weight:600; }
+.amc-sky-calendar .amc-picker-options button {
+  display:flex; align-items:center; justify-content:space-between; gap:5px;
+  background:none; min-height:36px; border:0; border-radius:6px; cursor:pointer;
+  padding:5px; color:inherit; width:100%; text-align:left; font:inherit; line-height:1.25;
+  text-transform:none; letter-spacing:normal; white-space:normal;
+}
+.amc-picker-options button b { color:var(--readable-link); font-size:12px; }
+.amc-picker-options button[aria-label^="Add "] b { font-size:18px; }
+.amc-sky-calendar .amc-picker-options button:is(:hover,:focus-visible,[aria-label^="Remove"]) {
+  background:color-mix(in srgb,var(--accent) 12%,transparent);
+}
+.amc-sky-calendar .amc-card-chart {
+  align-self:start; justify-self:start; font:inherit; font-size:11px; font-weight:650;
+  line-height:1.1; padding:4px 6px; border-radius:9px; color:var(--text);
+  border:1px solid var(--line-strong); cursor:pointer; max-width:100%;
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel)); letter-spacing:normal;
+  text-transform:none; overflow-wrap:anywhere;
+}
+.amc-sky-calendar .amc-card-chart:not(:disabled):hover { border-color:var(--accent); }
+.amc-sky-calendar .amc-card-chart:disabled,.amc-picker-options button:disabled {
+  opacity:.55; filter:grayscale(1); cursor:default;
+}
 @media (pointer:coarse) {
   .amc-sky-calendar .amc-choose-targets,.amc-target-picker button { min-height:38px; }
+  .amc-sky-calendar .amc-card-chart { min-height:29px; }
+}
+@media screen and (min-width:1321px) {
+  .amc-layout > .amc-recommendations { align-self:start; margin-top:0; }
 }
 
 /* Decorative date marks stay behind the text, including in the expanded card. */
@@ -3898,3 +3923,6 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 .amc-day:is(.amc-christmas,.amc-new-year):not([aria-expanded=true]),
 .amc-day:is(.amc-christmas,.amc-new-year) .amc-expanded-top { isolation:isolate; position:relative; }
 .amc-day:is(.amc-christmas,.amc-new-year) .amc-expanded-top::before { height:100%; right:25px; opacity:.33; }
+.amc-catalogue-credit { font-size:.72rem; margin:6px 0; color:var(--muted); }
+.amc-sky-calendar .amc-catalogue-credit a { color:var(--readable-link); text-decoration:underline; }
+.amc-detail:has(.amc-target-picker) { overflow:visible; }
