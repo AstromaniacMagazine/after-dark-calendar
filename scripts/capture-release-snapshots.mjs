@@ -107,7 +107,7 @@ try {
     }
     if (await page.locator("#amc-after-dark-calendar").getAttribute("data-month") !== snapshotMonth) throw new Error(`Could not navigate to snapshot month ${snapshotMonth}`);
   }
-  await page.waitForFunction(() => document.querySelectorAll(".amc-weather-card").length === 7, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector(".amc-detail .amc-night, .amc-detail .amc-forecast-window-note"), null, { timeout: 15000 }).catch(() => {});
   if (Number.isInteger(selectedDay) && selectedDay > 0) {
     const day = page.locator(`.amc-day[data-day="${selectedDay}"]`);
     await day.click();

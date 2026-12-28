@@ -154,6 +154,12 @@
   };
 
   const articleData = {
+    satelliteTrails: {"title":"How a Million More Satellites Could Change the Night Sky","url":"https://www.astromaniacmagazine.com/articles/a-million-new-spacex-satellites-will-destroy-the-night-sky-for-everyone-on-earth","image":"https://images.squarespace-cdn.com/content/v1/6707b4b3f2000e3c80442056/988e7f9e-9754-47cb-81ae-9052d20ff83f/Stefano+Pellegrini.jpg?format=500w","kind":"Article"},
+    plannerGuide: {"title":"After Dark Calendar: An All-in-One Astrophotography Planner","url":"https://www.astromaniacmagazine.com/articles/after-dark-calendar-an-all-in-one-astrophotography-planner","image":"https://images.squarespace-cdn.com/content/v1/6707b4b3f2000e3c80442056/79484bdd-08ca-43dd-aad0-8e408175da81/Poster_00000.jpg?format=500w","kind":"Article"},
+    panelV5Review: {"title":"WandererCover V5 Basic Motorised Flat Panel","url":"https://www.astromaniacmagazine.com/reviews/wanderercover-v5-basic-motorised-flat-panel-lightweight-and-affordable-with-compromises","image":"https://images.squarespace-cdn.com/content/v1/6707b4b3f2000e3c80442056/c4ce0d15-4542-4414-b22a-ee801706bd1b/WandererCover+V5+Basic+Review+-+Astromaniac+Magazine+1.jpg?format=500w","kind":"Review"},
+    miniRotatorReview: {"title":"WandererRotator Mini V2","url":"https://www.astromaniacmagazine.com/reviews/wandererrotator-mini-v2","image":"https://images.squarespace-cdn.com/content/v1/6707b4b3f2000e3c80442056/1745157537901-XR0N5N0B3EGYQC7XUNMM/WandererRotator+Mini+V2+Review+by+Astromaniac+Magazine+1.jpg?format=500w","kind":"Review"},
+    am5Review: {"title":"ZWO AM5N Harmonic Equatorial Mount","url":"https://www.astromaniacmagazine.com/reviews/zwo-am5n","image":"https://images.squarespace-cdn.com/content/v1/6707b4b3f2000e3c80442056/1729295327770-4FWAL7FX2Z2FD8O5OAMO/ZWO+AM5N.jpg?format=500w","kind":"Review"},
+
     stargazingAutumn: {
       title: "Get Into Stargazing This Autumn – A Beginner’s Guide",
       url: "https://www.astromaniacmagazine.com/articles/get-into-stargazing-this-autumn-a-beginners-guide",

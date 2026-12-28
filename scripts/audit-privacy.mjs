@@ -12,7 +12,7 @@ try {
   const errors = [];
   page.on('request', request => hosts.add(new URL(request.url()).hostname));
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://127.0.0.1:4173/?month=2026-11', { waitUntil: 'domcontentloaded' });
+  await page.goto(process.env.AMC_TEST_URL || 'http://127.0.0.1:4173/?month=2026-11', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#amc-after-dark-calendar')?.dataset.ready === 'true');
   await page.waitForTimeout(2500);
   const failedImages = await page.evaluate(() => [...document.images].filter(image => image.complete && !image.naturalWidth).map(image => image.src));

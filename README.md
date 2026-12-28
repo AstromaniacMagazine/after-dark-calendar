@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.2.1 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.3 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,14 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.3 (28 December 2026)
+
+The forecast follows the selected date through a seven-night window. Four local observing periods control the hourly cloud chart and ratings. Temperature units can be switched during the visit. My Events stores dates, titles and notes in this browser only. Edit or delete entries on the date where they were saved.
+
+The [catalogue](data/OPENGNC.md) adds on-demand AstroNexus groups, aliases and manual J2000 decimal coordinates (RA hours, Dec degrees). January through April 2027 include twelve additional events. Inline asset key `1.3-20261228a`.
+
+Run `node scripts/serve-static.mjs 4186`, then `node scripts/test-night.mjs PATH_TO_NODE_MODULES chrome` with Playwright installed. The same checks support firefox, webkit and msedge.
 
 ### Version 1.2.1 (16 December 2026)
 

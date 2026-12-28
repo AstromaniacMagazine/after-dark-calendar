@@ -8,7 +8,7 @@ const base=process.argv[3]||"http://127.0.0.1:4186/";
 const server=http.createServer((req,res)=>{res.setHeader("Content-Type","text/html; charset=utf-8");res.end(`<!doctype html>
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <div style="height:400px"></div><div id="adc-inline-calendar"></div>
-      <script src="${base}assets/squarespace-inline.js?v=1.2.1-20261216b"></script>`);});
+      <script src="${base}assets/squarespace-inline.js?v=1.3-20261228a"></script>`);});
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 const wrapper="http://127.0.0.1:"+server.address().port+"/";
 try {

@@ -25,7 +25,7 @@ for (const name of ["NGC","addendum"]) {
     const m = raw === "NGC5866" ? 102 : Number(fields[23]);
     if (m) { assert(!messier.has(m), id); messier.add(m); }
     const names = raw === "NGC5866" ? "Spindle Galaxy" : fields[28].replaceAll('"',"").trim();
-    const aliases = fields[27].split(",").filter(x=>/^(C |Mel |Cr |Sh2-|B |LDN |LBN |UGC |Abell )/.test(x))
+    const aliases = fields[27].split(",").map(x=>x.trim()).filter(x=>/^(C |Mel |Cr |Sh2-|B |LDN |LBN |UGC |Abell |PGC |ESO |VdB |Arp |HCG |PK |RCW |MCG |Mrk |PN G|VV |UGCA )/i.test(x))
       .map(x=>x.replace(/ 0+(\d)/," $1")).join(",");
     rows.push([id,ra,dec,m,type,names,aliases]);
   }

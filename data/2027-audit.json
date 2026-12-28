@@ -1,8 +1,8 @@
 {
   "checked": "2026-10-27",
   "rechecked": {
-    "date": "2026-12-16",
-    "scope": "All 49 primary phases and six seasonal and apsis times compared with USNO. Shower dates reviewed against IMO Table 5 and individual predictions. Eclipse dates and types checked against NASA, UT times and pairings against the Sky Event Almanac. December 2026 phases and solstice also matched USNO.",
+    "date": "2026-12-28",
+    "scope": "All 49 primary phases and six seasonal and apsis times compared with USNO. Shower dates reviewed against IMO Table 5 and individual predictions. Eclipse dates and types checked against NASA, UT times and pairings against the Sky Event Almanac. December 2026 phases and solstice also matched USNO. Jan–Apr additions checked against the 2027 Sky Event Almanac. Removed duplicate Mars–Regulus listing for 22 February.",
     "usnoPhases": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
     "usnoSeasons": "https://aa.usno.navy.mil/api/seasons?year=2027",
     "imo2027": "https://www.imo.net/files/meteor-shower/cal2027.pdf",
@@ -366,13 +366,13 @@
       "month": 1,
       "day": 3,
       "time": "19",
-      "raw": "Venus at Greatest Elong: 47.0Â°W"
+      "raw": "Venus at Greatest Elong: 47.0°W"
     },
     {
       "month": 2,
       "day": 3,
       "time": "06",
-      "raw": "Mercury at Greatest Elong: 18.3Â°E"
+      "raw": "Mercury at Greatest Elong: 18.3°E"
     },
     {
       "month": 2,
@@ -402,7 +402,7 @@
       "month": 3,
       "day": 17,
       "time": "07",
-      "raw": "Mercury at Greatest Elong: 27.6Â°W"
+      "raw": "Mercury at Greatest Elong: 27.6°W"
     },
     {
       "month": 3,
@@ -414,7 +414,7 @@
       "month": 5,
       "day": 28,
       "time": "10",
-      "raw": "Mercury at Greatest Elong: 22.9Â°E"
+      "raw": "Mercury at Greatest Elong: 22.9°E"
     },
     {
       "month": 6,
@@ -432,7 +432,7 @@
       "month": 7,
       "day": 15,
       "time": "19",
-      "raw": "Mercury at Greatest Elong: 20.7Â°W"
+      "raw": "Mercury at Greatest Elong: 20.7°W"
     },
     {
       "month": 7,
@@ -462,7 +462,7 @@
       "month": 9,
       "day": 24,
       "time": "22",
-      "raw": "Mercury at Greatest Elong: 26.3Â°E"
+      "raw": "Mercury at Greatest Elong: 26.3°E"
     },
     {
       "month": 9,
@@ -480,7 +480,7 @@
       "month": 11,
       "day": 4,
       "time": "09",
-      "raw": "Mercury at Greatest Elong: 18.8Â°W"
+      "raw": "Mercury at Greatest Elong: 18.8°W"
     },
     {
       "month": 11,

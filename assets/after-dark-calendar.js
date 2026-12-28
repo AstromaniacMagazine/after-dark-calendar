@@ -21,7 +21,6 @@
     today: root.querySelector("#amc-today-button"),
     bottomToday: root.querySelector("#amc-bottom-today"),
     sources: root.querySelector("#amc-source-list"),
-    tooltip: root.querySelector("#amc-weather-tooltip"),
     mobileDayNav: root.querySelector("#amc-mobile-day-nav"),
     mobileDayRail: root.querySelector("#amc-mobile-day-rail"),
     feedbackLink: root.querySelector(".amc-feedback-link"),
@@ -66,6 +65,7 @@
   ]);
 
   const categoryMeta = {
+    personal: { label: "My Events", css: "personal" },
     moon: { label: "Moon", css: "moon" },
     meteor: { label: "Meteor", css: "meteor" },
     launch: { label: "Launch", css: "launch" },
@@ -143,7 +143,8 @@
     inlineScrollHoldFrame: null,
     backTopFrame: null,
     resizeTimer: null,
-    forecastFitFrame: null,
+    period: 0,
+    fahrenheit: false,
     embedResizeTimer: null,
     embedResizeObserver: null,
     mobileLayout: window.matchMedia("(max-width: 600px)").matches,
@@ -206,7 +207,7 @@
   ];
 
   const chartCatalogue = targetCatalogue
-    .filter(target => Number.isFinite(target.ra) && /nebula|galaxy|cluster|remnant/i.test(target.type))
+    .filter(target => Number.isFinite(target.ra) || /planet/i.test(target.type))
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
   const targetTracks = new WeakMap();
   let closePicker = null;
@@ -215,6 +216,8 @@
   let indexRequest = null;
   let catalogueReady = false;
 
+  const personalKey = "amc-my-events-v1";
+  let personalEvents = readPersonalEvents();
   boot();
 
   async function boot() {
@@ -240,6 +243,17 @@
   }
 
   function bindEvents() {
+    window.addEventListener("storage", event => {
+      if (event.key !== personalKey && event.key !== null) return;
+      personalEvents = readPersonalEvents();
+      if (state.month) { renderCalendar(); renderDetail(); }
+    });
+    els.intel.addEventListener("error", event => {
+      const image = event.target;
+      if (image.tagName !== "IMG" || image.dataset.fallback) return;
+      image.dataset.fallback = "true";
+      image.src = /meteor/i.test(image.alt) ? state.media.milkyWay.src : state.media.planets.src;
+    }, true);
     els.themeToggle.addEventListener("click", cycleTheme);
     els.useLocation.addEventListener("click", useBrowserLocation);
     els.manualForm.addEventListener("submit", useManualLocation);
@@ -248,6 +262,10 @@
     els.manualInput.addEventListener("click", showLocationHistory);
     els.manualInput.addEventListener("keydown", handleLocationKeys);
     root.addEventListener("click", event => {
+      const personal = event.target.closest("[data-event-day]");
+      if (personal) return manageEvents(Number(personal.dataset.eventDay));
+      const forecast = event.target.closest(".amc-night button");
+      if (forecast) return forecastAction(forecast);
       const trigger = event.target.closest(".amc-choose-targets");
       if (trigger) openTargetPicker(trigger);
       const cardButton = event.target.closest(".amc-card-chart");
@@ -286,11 +304,6 @@
     root.addEventListener("touchcancel", handleInlineHorizontalTouchEnd, { passive: true, capture: true });
     els.feedbackLink?.addEventListener("click", event => event.stopPropagation());
     els.manualLink?.addEventListener("click", event => event.stopPropagation());
-    root.addEventListener("pointerover", handleWeatherTipIn);
-    root.addEventListener("pointerout", handleWeatherTipOut);
-    root.addEventListener("focusin", handleWeatherTipIn);
-    root.addEventListener("focusout", handleWeatherTipOut);
-    root.addEventListener("click", handleWeatherTipClick);
     document.addEventListener("visibilitychange", refreshWeatherWhenVisible);
     window.addEventListener("pageshow", restoreTodayOnPageShow);
     window.addEventListener("resize", handleResponsiveLayout, { passive: true });
@@ -425,12 +438,24 @@
     button.setAttribute("aria-label", button.title);
   }
 
+  function highlightThumbnail(item,index) {
+    const title = item.title || "";
+    if (/annular solar eclipse/i.test(title)) {
+      return `<svg class="amc-moon-img" viewBox="0 0 64 64" role="img" aria-label="Annular eclipse illustration">
+        <rect width="64" height="64" fill="#0b0f17"/><circle cx="32" cy="32" r="23" stroke="#ffbf58" stroke-width="3" fill="#12141b"/></svg>`;
+    }
+    if (/lunar eclipse|new moon|full moon|first quarter|last quarter/i.test(title) || /\/moon\.\d+\.jpg|^data:image\/svg\+xml/.test(item.image || "")) {
+      return moonGraphic(item.day, "highlight");
+    }
+    const planet = title.match(/\b(mercury|venus|mars|jupiter|saturn|uranus|neptune)\b/i)?.[0].toLowerCase();
+    const src = (planet && (state.media[planet]?.src || targetThumbnail(planet,item.day).src)) || item.image || state.media.milkyWay?.src;
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(planet || item.alt || title)}" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" width="64" height="64">`;
+  }
+
   function renderHighlights() {
     els.intel.innerHTML = [...state.highlights].sort((left, right) => highlightDay(left) - highlightDay(right)).map((item, index) => `
       <div class="amc-intel-card">
-        ${/lunar eclipse/i.test(item.title || "") || /\/moon\.\d+\.jpg|^data:image\/svg\+xml/.test(item.image || "")
-          ? moonGraphic(item.day, "highlight")
-          : `<img src="${escapeHtml(item.image || state.media.milkyWay?.src || "")}" alt="${escapeHtml(item.alt || "")}" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" width="64" height="64">`}
+        ${highlightThumbnail(item,index)}
         <span class="amc-intel-copy">
           <b>${escapeHtml(item.title)}</b>
           <span>${escapeHtml(item.text)}</span>
@@ -539,7 +564,6 @@
     if (!mobileCarousel && validDay(state.expandedDay)) positionExpandedDay(els.grid.querySelector(`.amc-day[data-day="${state.expandedDay}"]`));
     els.grid.querySelectorAll(".amc-day").forEach(card => {
       card.addEventListener("click", event => {
-        if (event.target.closest(".amc-weather-segments i")) return;
         if (mobileCarousel) {
           if (event.target.closest("a, button, input, .amc-target-picker")) return;
           const day = Number(card.dataset.day);
@@ -598,7 +622,6 @@
         renderAll();
       }
       if (!mobileLayout && validDay(state.expandedDay)) positionExpandedDay(els.grid.querySelector(`.amc-day[data-day="${state.expandedDay}"]`));
-      scheduleForecastFit();
       syncLocationActionLabel();
     }, 140);
   }
@@ -813,17 +836,18 @@
   function mobileRailEntry(monthId, year, monthIndex, day, adjacent) {
     const date = new Date(Date.UTC(year, monthIndex, day, 12));
     const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(date);
-    const now = new Date();
+    const now = observingDate();
     const today = now.getFullYear() === year && now.getMonth() === monthIndex && now.getDate() === day;
     return { monthId, day, weekday, date: `${day} ${monthShort[monthIndex]}`, adjacent, today };
   }
 
   function renderMobileDayRail() {
     if (!els.mobileDayRail || !isMobileCarousel()) return;
-    if (state.mobileRailMonthId === state.monthId && els.mobileDayRail.childElementCount) return;
+    const railId = state.monthId + observingDateKey();
+    if (state.mobileRailMonthId === railId && els.mobileDayRail.childElementCount) return;
     const entries = mobileDayRailEntries();
     els.mobileDayRail.innerHTML = entries.map(entry => `<button class="amc-mobile-day-chip${entry.adjacent ? " is-adjacent" : ""}${entry.today ? " is-today" : ""}" type="button" role="option" data-month-id="${escapeHtml(entry.monthId)}" data-day="${entry.day}" aria-label="${escapeHtml(`${entry.weekday}, ${entry.date}`)}" aria-selected="false"><small>${escapeHtml(entry.weekday)}</small><b>${escapeHtml(entry.date)}</b></button>`).join("");
-    state.mobileRailMonthId = state.monthId;
+    state.mobileRailMonthId = railId;
   }
 
   function handleMobileRailClick(event) {
@@ -1373,9 +1397,10 @@
         ${miniItem("sunset", "Sunset", skyInfo?.sunsetLabel || "Use location")}
       </span>
       <span class="amc-cell-mobile-extra">
+        ${isMobileCarousel() ? eventControls(day) : ""}
         ${events.length ? `<span class="amc-expanded-event-list">${events.map(expandedEventItem).join("")}</span>` : ""}
         ${isMobileCarousel() ? moonChart(skyInfo, nightInfo, true, day) : ""}
-        ${cellWeatherPanel(day)}
+        ${isMobileCarousel() ? weatherPanel(day, true) : ""}
         ${includeRecommendations ? `<span class="amc-mobile-recommendations">${recommendationsMarkup(day)}</span>` : ""}
       </span>
     `;
@@ -1386,14 +1411,10 @@
     return state.weather.find(item => item.dateKey === dateKey) || null;
   }
 
-  function selectedDayHasForecast() {
-    return Boolean(weatherForCalendarDay(state.selectedDay));
-  }
-
   function dayObservingBar(weather) {
     if (!weather?.segments?.length) return "";
     const summary = weather.segments.map(segment => `${segment.label} ${observingRating(segment.observingScore).label}`).join(", ");
-    return `<span class="amc-day-observing" aria-hidden="true" title="Observing conditions: ${escapeHtml(summary)}">${weather.segments.map(segment => `<i style="background:${segmentColour(segment, "observing")}"></i>`).join("")}</span>`;
+    return `<span class="amc-day-observing" aria-hidden="true" title="Observing conditions: ${escapeHtml(summary)}">${weather.segments.map(segment => `<i style="background:${segmentColour(segment)}"></i>`).join("")}</span>`;
   }
 
   function expandedObservingPanel(day, weather) {
@@ -1445,11 +1466,11 @@
           <span class="amc-detail-date">${weekday} ${day} ${monthTitle()}</span>
           <span class="amc-detail-location">${locationPill(locationDisplay())}</span>
         </div>
-        <h2 class="amc-detail-title">Events on this date</h2>
+        <div class="amc-events-heading"><h2 class="amc-detail-title">Events on this date</h2>${eventControls(day)}</div>
         ${events.length ? `<ul class="amc-event-list">${events.map(eventItem).join("")}</ul>` : `<p class="amc-no-events">No major astronomical events listed for this date.</p>`}
         </div>
         ${moonChart(skyInfo, nightInfo, false, day)}
-        ${weatherPanel()}
+        ${isMobileCarousel() ? "" : weatherPanel()}
       </div>
     `;
   }
@@ -1467,25 +1488,6 @@
     els.recommendations.innerHTML = recommendationsMarkup(state.selectedDay);
     renderImageSources(els.recommendations);
     lockCalendarRow();
-    scheduleForecastFit();
-  }
-
-  function scheduleForecastFit() {
-    if (state.forecastFitFrame) window.cancelAnimationFrame(state.forecastFitFrame);
-    state.forecastFitFrame = window.requestAnimationFrame(() => {
-      state.forecastFitFrame = null;
-      const grid = els.detail.querySelector(".amc-weather-grid");
-      if (!grid) return;
-      grid.style.maxHeight = "";
-      // Below this breakpoint the detail stacks above recommendations, so
-      // growing it would move the very section we are trying to align with.
-      if (window.innerWidth < 1321) return;
-      lockCalendarRow();
-      const leftBottom = els.recommendations.getBoundingClientRect().bottom;
-      const rightBottom = els.detail.getBoundingClientRect().bottom;
-      const space = grid.clientHeight + leftBottom - rightBottom;
-      grid.style.maxHeight = Math.max(160, Math.floor(space)) + "px";
-    });
   }
 
   function lockCalendarRow() {
@@ -1497,7 +1499,7 @@
     const moon = moonForDay(day);
     const events = dayEvents(day);
     const targets = targetSuggestions(day, events, moon);
-    const articles = recommendedArticles(day, events, moon);
+    const articles = recommendedArticles(day, events.filter(item => item.type !== "personal"), moon);
     return `
       <div class="amc-recommendation-group">
         <h3>Tonight point your camera to:</h3>
@@ -1724,7 +1726,7 @@
   function recommendedArticles(day, events, moon) {
     const typeSet = new Set(events.map(item => item.type));
     const seed = day + (state.month.monthIndex + 1) * 37 + state.month.year * 11;
-    const seasonalBeginnerArticle = [8, 9, 10, 11, 0, 1].includes(state.month.monthIndex)
+    const seasonalBeginnerArticle = (state.lat < 0 ? [2, 3, 4] : [8, 9, 10]).includes(state.month.monthIndex)
       ? state.articles.stargazingAutumn : null;
     let editorial;
     let reviews;
@@ -1756,6 +1758,21 @@
       reviews = [state.articles.seestarS30PlusReview, state.articles.seestarS50ProReview, state.articles.wandererBoxReview, state.articles.powerReview, state.articles.flatPanelReview, state.articles.falconReview, state.articles.zwoReview, state.articles.sqmReview];
     }
 
+    const topic = events.map(item => item.title).join(" ");
+    const a = state.articles;
+    if (/solar eclipse/i.test(topic)) return [a.plannerGuide, a.apolloSolarReview];
+    if (/lunar eclipse/i.test(topic)) return [a.moon, a.ts130Review];
+    if (/Mars/i.test(topic)) return [a.marsLife, pickArticle([a.ts130Review, a.askar103Review, a.am5Review], seed)];
+    if (/opposition|Jupiter|Saturn|Venus|Mercury|Neptune|Uranus/i.test(topic)) {
+      editorial = [a.planetNine, a.planetary, a.earthLike, a.plannerGuide];
+      reviews = [a.ts130Review, a.askar103Review, a.am5Review, a.seestarS50ProReview];
+    } else if (typeSet.has("meteor")) {
+      editorial.push(a.satelliteTrails, a.plannerGuide);
+      reviews.push(a.am5Review);
+    } else if (moon.phase < 70) {
+      editorial.push(a.satelliteTrails, a.plannerGuide);
+      reviews.push(a.panelV5Review, a.am5Review, a.miniRotatorReview);
+    }
     const editorialPool = uniqueArticles(editorial);
     const reviewPool = uniqueArticles(reviews);
     if (events.some(item => item.type === "moon" && /full moon|supermoon|beaver moon|cold moon|blue moon/i.test(item.title || ""))) {
@@ -1764,7 +1781,7 @@
     if (state.monthId === "2026-08" && [10, 11, 12].includes(day)) {
       return uniqueArticles([state.articles.solarEclipse2026, pickArticle(reviewPool, seed)]).slice(0, 2);
     }
-    return uniqueArticles([pickArticle(editorialPool, seed), pickArticle(reviewPool, seed * 5 + 3)]).slice(0, 2);
+    return uniqueArticles([pickArticle(editorialPool, seed), pickArticle(reviewPool, seed + Math.floor(seed / 7) + 3)]).slice(0, 2);
   }
 
   function pickArticle(pool, seed) {
@@ -1849,14 +1866,33 @@
       if (graphic && timeline) graphic.innerHTML = chartGraphic(timeline, chart.dataset.compact === "true");
     });
     syncMobileDayHeight(els.grid.querySelector(".amc-day.is-mobile-active"));
-    scheduleForecastFit();
     scheduleEmbedResize();
   }
 
   function normaliseTarget(text) {
-    return text.toLowerCase().replace(/messier/g, "m").replace(/caldwell/g, "c")
-      .replace(/barnard/g, "b").replace(/[^a-z0-9]/g, "").replace(/^([a-z]+)0+(?=\d)/, "$1");
+    return text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/^sharpless\s*(?:2\s*[- ]\s*)?/, "sh2-").replace(/^sh\s*2\s*[- ]\s*0*/, "sh2")
+      .replace(/^messier/, "m").replace(/^caldwell/, "c").replace(/^barnard(?!'s)/, "b")
+      .replace(/^collinder|^cr(?=\s*\d)/, "col").replace(/^palomar/, "pal").replace(/^terzan/, "ter")
+      .replace(/^van\s*den\s*bergh/, "vdb").replace(/^leda/, "pgc")
+      .replace(/^(pk\s*\d+)\s*\+/, "$1plus").replace(/^(pk\s*\d+)\s*-/, "$1minus")
+      .replace(/[^a-z0-9]/g, "").replace(/^([a-z]+)0+(?=\d)/, "$1");
   }
+
+  // Keep chart buttons and catalogue results pointing at the same object.
+  const commonNames = {
+    ngc869:["h Persei"], ngc884:["Chi Persei"], ngc7000:["North American Nebula","Sh2-117"],
+    ngc2237:["Rosette Nebula","Sh2-275"], ngc1499:["California Nebula","Sh2-220"],
+    ngc7635:["Bubble Nebula","Sh2-162"], ngc6888:["Crescent Nebula","Sh2-105"],
+    ngc7023:["Iris Nebula","vdB 139"], ngc7822:["Question Mark Nebula","Sh2-171"],
+    ic1805:["Heart Nebula","Sh2-190"], ic1848:["Soul Nebula","Sh2-199"],
+    ic1396:["Elephant Trunk region","Sh2-131"], ic405:["Flaming Star Nebula","Sh2-229"],
+    ic410:["Tadpoles Nebula","Sh2-236"], ic443:["Jellyfish Nebula","Sh2-248"],
+    ic2177:["Seagull Nebula"], ngc281:["Pacman Nebula","Sh2-184"], ngc7380:["Wizard Nebula","Sh2-142"],
+    ngc6960:["Western Veil","Witch's Broom"], ngc6992:["Eastern Veil"], ngc2359:["Thor's Helmet"],
+    ngc2024:["Flame Nebula"], ngc2174:["Monkey Head Nebula"], ngc2264:["Christmas Tree Cluster","Cone Nebula"],
+    ngc1976:["Sh2-281"], ngc6523:["Sh2-25"], ngc6611:["Sh2-49","Pillars of Creation"]
+  };
 
   function indexTarget(target, aliases = []) {
     const keys = new Set([target.name, ...target.name.split(/[()]/), ...aliases].map(normaliseTarget).filter(Boolean));
@@ -1871,7 +1907,7 @@
     }
     for (const [id, ra, dec, m, type, names, aliases] of rows) {
       const codes = m ? ["M" + m, id] : [id];
-      const common = names.split(",").filter(Boolean);
+      const common = [...(commonNames[normaliseTarget(id)] || []), ...names.split(",").map(name => name.trim()).filter(Boolean)];
       const keys = [...codes, ...common, ...aliases.split(",")];
       const existing = byCode.get(normaliseTarget(codes[0])) || byCode.get(normaliseTarget(id));
       if (existing) {
@@ -1880,7 +1916,9 @@
       }
       const designation = [...new Set(codes)].join(" · ");
       const name = common[0] ? `${common[0]} (${designation})` : designation;
-      entries.push(indexTarget({ name, ra, dec, type }, keys));
+      const entry = indexTarget({ name, ra, dec, type }, keys);
+      entries.push(entry);
+      byCode.set(normaliseTarget(id), entry);
     }
     return entries;
   }
@@ -1902,16 +1940,43 @@
     return indexRequest;
   }
 
+  const loadedGroups = new Map();
+  function targetGroupKey(query) {
+    const key = normaliseTarget(query);
+    if (/^pgc\d{2}/.test(key)) return "pgc-" + key.slice(3,5);
+    if (/^(ugc|eso|col|pk|pal|ter|c\d)/.test(key)) return "other";
+    return "";
+  }
+
+  function loadGroup(group) {
+    const url = new URL(`data/dso/${group}.json`, assetBase || document.baseURI);
+    url.searchParams.set("v", assetVersion);
+    return fetch(url, { credentials:"omit", referrerPolicy:"no-referrer" }).then(response => {
+      if (!response.ok) throw new Error("Group unavailable");
+      return response.json();
+    }).then(rows => {
+      const entries = rows.map(([name,ra,dec,,type,,alias]) => indexTarget({ name,ra,dec,type },[alias]));
+      loadedGroups.set(group, entries);
+      if (loadedGroups.size > 4) loadedGroups.delete(loadedGroups.keys().next().value);
+    });
+  }
+
   function findTargets(query) {
+    const group = loadedGroups.get(targetGroupKey(query)) || [];
+    const custom = query.match(/^\s*(\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*$/);
+    if (custom && +custom[1] < 24 && Math.abs(+custom[2]) <= 90) {
+      const name = `J2000 · ${+custom[1]}h, ${+custom[2]}°`;
+      return [state.chartTargets.find(item => item.name === name) || { name,ra:+custom[1],dec:+custom[2] }];
+    }
     const term = normaliseTarget(query);
     if (!term) return [];
     const exact = [], prefix = [], partial = [];
-    for (const {target, keys} of targetIndex) {
+    for (const source of [targetIndex,group]) for (const {target, keys} of source) {
       if (keys.includes(term)) exact.push(target);
       else if (prefix.length < 8 && keys.some(k => k.startsWith(term))) prefix.push(target);
       else if (term.length >= 3 && partial.length < 8 && keys.some(k => k.includes(term))) partial.push(target);
     }
-    return [...exact, ...prefix, ...partial].slice(0, 8);
+    return [...new Map([...exact, ...prefix, ...partial].map(item => [item.name,item])).values()].slice(0, 8);
   }
 
   function chartButton(target) {
@@ -1964,10 +2029,22 @@
     const search = panel.querySelector("input");
     const done = panel.querySelector("button");
     const list = panel.querySelector(".amc-picker-options");
-    let matches = [], failed = false;
+    let matches = [], failed = false, loadingGroup = "", groupError = "", delay;
     function options() {
       const chosen = state.chartTargets;
       const query = search.value.trim();
+      const group = targetGroupKey(query);
+      if (group && !loadedGroups.has(group) && group !== loadingGroup && group !== groupError) {
+        loadingGroup = group;
+        clearTimeout(delay);
+        delay = setTimeout(() => {
+          if (!panel.isConnected) return;
+          loadGroup(group).catch(() => { groupError = group; }).finally(() => {
+            if (loadingGroup === group) loadingGroup = "";
+            if (panel.isConnected && targetGroupKey(search.value) === group) options();
+          });
+        },140);
+      }
       const label = query ? "Matches" : "Tonight’s suggestions";
       const items = query ? findTargets(query).map(target => ({name: target.name, target})) : suggestions;
       matches = [];
@@ -1980,7 +2057,7 @@
           <span>${escapeHtml(name)}</span><b>${action}</b></button>`;
       }
       const remaining = items.filter(item => !chosen.includes(item.target));
-      const message = failed ? "Catalogue offline. Showing local matches." : indexRequest && !catalogueReady ? "Searching…" : "No other matches";
+      const message = failed || (group && groupError === group) ? "Catalogue offline. Showing local matches." : (group && loadingGroup === group) || (indexRequest && !catalogueReady) ? "Searching…" : "No other matches. Try an ID or J2000 RA (hours), Dec (degrees), e.g. 5.588, -5.39";
       list.innerHTML = chosen.map(target => row({name: target.name, target}, true)).join("") +
         (chosen.length === 2 ? '<small role="status">Remove a target to add another.</small>' :
         `<small role="status">${remaining.length ? label : message}</small>${remaining.map(item => row(item, false)).join("")}`);
@@ -1998,6 +2075,7 @@
     });
     observer.observe(trigger.closest(".amc-day") ? els.grid : els.detail, { childList: true, subtree: true });
     closePicker = (restore = false) => {
+      clearTimeout(delay);
       observer.disconnect();
       document.removeEventListener("pointerdown", dismiss, true);
       document.removeEventListener("keydown", escape);
@@ -2126,49 +2204,124 @@
     </svg>`;
   }
 
-  function weatherPanel() {
-    if (isMobileCarousel() && state.weather.length && !selectedDayHasForecast()) return "";
-    if (!state.hasLocation) return `<section class="amc-weather"><h3>7-Night Forecast</h3><span class="amc-weather-note">Use Current Location to show night-time cloud cover and transparency.</span></section>`;
-    if (state.weatherState === "loading") return `<section class="amc-weather"><h3>7-Night Forecast</h3><span class="amc-weather-note">Loading local observing conditions.</span></section>`;
-    if (state.weatherState === "error" || !state.weather.length) return `<section class="amc-weather"><h3>7-Night Forecast</h3><span class="amc-weather-note">Weather forecast unavailable for this location.</span></section>`;
-    return `<section class="amc-weather">
-      <span class="amc-weather-title"><h3>7-Night Forecast</h3>${weatherUpdatedLine()}</span>
-      <div class="amc-weather-grid">${state.weather.map(day => weatherCard(day)).join("")}</div>
-    </section>`;
+  function calendarDate(day) {
+    return state.monthId + "-" + String(day).padStart(2, "0");
   }
 
-  function cellWeatherPanel(day) {
-    if (state.weather.length && !weatherForCalendarDay(day)) return "";
-    if (!state.hasLocation) return `<span class="amc-weather"><b>7-Night Forecast</b><span class="amc-weather-note">Set your location to see the seven-night observing forecast.</span></span>`;
-    if (!state.weather.length) return `<span class="amc-weather"><b>7-Night Forecast</b><span class="amc-weather-note">${state.weatherState === "loading" ? "Loading local observing conditions." : "Weather forecast unavailable for this location."}</span></span>`;
-    return `<span class="amc-weather"><span class="amc-weather-title"><b>7-Night Forecast</b>${weatherUpdatedLine()}</span><span class="amc-cell-weather-list">${state.weather.map(day => weatherCard(day, true)).join("")}</span></span>`;
-  }
-
-  function weatherCard(day, compact = false) {
-    const hasForecast = Number.isFinite(day.observingScore);
-    const cardClass = compact ? "amc-cell-weather-row" : "amc-weather-card";
-    return `<span class="${cardClass}">
-      <span class="amc-weather-card-head">
-        <span class="amc-weather-card-date"><b>${escapeHtml(day.label)}</b></span>
-        <span class="amc-weather-icons">${day.icons.map((kind, index) => `<span class="amc-weather-icon" title="${escapeHtml(day.segments[index]?.label || "")} · ${escapeHtml(kind)}">${weatherIcon(kind)}</span>`).join("")}</span>
+  function weatherPanel(day = state.selectedDay, mobile = false) {
+    const night = weatherForCalendarDay(day);
+    const title = (night?.label || shortWeatherDate(calendarDate(day))) + " Forecast";
+    if (!night) {
+      const outside = state.weather.length > 0;
+      if (outside && mobile) return "";
+      const message = !state.hasLocation ? "Set your location to see observing conditions."
+        : outside ? "Outside the 7-day forecast window"
+        : state.weatherState === "loading" ? "Loading local observing conditions." : "Weather forecast unavailable for this location.";
+      return `<span class="amc-weather"><b>${title}</b><span class="${outside ? "amc-forecast-window-note" : "amc-weather-note"}">${message}</span></span>`;
+    }
+    return `<span class="amc-weather amc-night" data-night="${night.dateKey}">
+      <span class="amc-night-head">
+        <button type="button" data-step="-1" aria-label="Previous forecast day">‹</button>
+        <b role="heading" aria-level="3">${title}</b>
+        <button type="button" data-step="1" aria-label="Next forecast day">›</button>
       </span>
-      <span class="amc-weather-metrics">
-        ${weatherMetric("Overall", day.observingLabel, day.segments.map(segment => weatherSegment(segment, "observing")), "amc-observing-segments")}
-        ${weatherMetric("Cloud", hasForecast ? `${Math.round(day.cloud)}%` : "Unavailable", day.segments.map(segment => weatherSegment(segment, "cloud")))}
-        ${weatherMetric("Temp", hasForecast ? `${Math.round(day.temperature)}°C` : "Unavailable", day.segments.map(segment => weatherSegment(segment, "temperature")))}
-        ${weatherMetric("Trans.", day.transparencyLabel, day.segments.map(segment => weatherSegment(segment, "transparency")))}
-        ${weatherMetric("Seeing", day.seeingLabel, day.segments.map(segment => weatherSegment(segment, "seeing")))}
-        ${weatherMetric("Wind", hasForecast ? `${Math.round(day.wind)} km/h` : "Unavailable", day.segments.map(segment => weatherSegment(segment, "wind")))}
-      </span>
+      <span class="amc-night-message" role="status"></span>
+      <span class="amc-periods">${night.segments.map((slot,i) => `<button type="button" data-period="${i}" aria-pressed="${i === state.period}" aria-label="${slot.label}, ${observingRating(slot.observingScore).label}">
+        ${Number.isFinite(slot.observingScore) ? weatherIcon(slot.kind) : "<b>—</b>"}<span>${slot.label.replaceAll(":00","").replace("-", "–")}h</span>
+      </button>`).join("")}</span>
+      <span class="amc-cloud-title">Hourly cloud cover</span>
+      ${cloudGraph(night)}
+      <span class="amc-conditions" aria-live="polite">${conditions(night)}</span>
+      <span class="amc-night-foot">Forecasts and sky ratings are estimates. ${weatherUpdatedLine()}</span>
     </span>`;
   }
 
-  function weatherMetric(label, value, segments, extraClass = "") {
-    return `<span class="amc-weather-row"><b>${label}: ${escapeHtml(value)}</b><span class="amc-weather-segments ${extraClass}">${segments.join("")}</span></span>`;
+  function cloudGraph(night) {
+    const samples = night.segments.flatMap(slot => slot.cloudHours);
+    // Each point represents the start of an hour. Leave gaps for missing readings.
+    const points = samples.map((value,i) => Number.isFinite(value) ? `${i * 20},${100 - value}` : null);
+    const line = points.map((xy,i) => xy ? (points[i-1] ? "L" : "M") + xy : "").join(" ");
+    return `<span class="amc-cloud-plot" role="img" aria-label="Hourly cloud cover from 16:00 to 08:00. ${samples.map(v => Number.isFinite(v) ? v + "%" : "unavailable").join(", ")}">
+      <span>100%<br>50%<br>0%</span>
+      <svg viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect class="amc-period-band" x="${state.period * 80}" width="80" height="100" fill="currentColor" opacity=".16"/>
+        <path d="M0 0H320M0 50H320M0 100H320M80 0V100M160 0V100M240 0V100" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="4 3"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" d="${line}"/>
+        ${samples.map((v,i) => Number.isFinite(v) ? `<circle cx="${i*20}" cy="${100-v}" r="2" fill="currentColor"/>` : "").join("")}
+      </svg>
+      <span>16:00</span><span>20:00</span><span>00:00</span><span>04:00</span><span>08:00</span>
+    </span>`;
   }
 
-  function weatherSegment(segment, metric) {
-    return `<i tabindex="0" style="background:${segmentColour(segment, metric)}" data-tooltip-time="${escapeHtml(segment.label)}" data-tooltip="${escapeHtml(segmentTooltip(segment, metric))}"></i>`;
+  function conditions(night) {
+    const slot = night.segments[state.period];
+    const rating = observingRating(slot.observingScore);
+    const available = Number.isFinite(slot.observingScore);
+    const temperature = state.fahrenheit ? slot.temperature * 1.8 + 32 : slot.temperature;
+    const tiles = [
+      ["Overall", rating.label, "M3 14a9 9 0 0 1 18 0M12 14l5-6M6 19h12"],
+      ["Cloud cover", Math.round(slot.cloud) + "%", "M7 19a5 5 0 0 1-1-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1-1 9Z"],
+      ["Temperature", Math.round(temperature) + (state.fahrenheit ? "°F" : "°C"), "M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v8"],
+      ["Seeing", seeingLabel(slot.seeing), "M2 12Q12-2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"],
+      ["Transparency", transparencyLabel(slot.transparency), "M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"],
+      ["Wind", Math.round(slot.wind) + " km/h", "M2 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3"],
+      ["Humidity", Math.round(slot.humidity) + "%", "M12 2Q-2 20 12 22Q26 20 12 2ZM9 15q0 3 3 3"]
+    ];
+    return tiles.map(([name, value, path], i) => `<span class="amc-reading"${i === 0 ? ` style="--rating:${observingColour(rating.key)}"` : ""}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
+      <small>${name}</small><b>${available || !i ? value : "—"}</b></span>`).join("") +
+      `<button type="button" class="amc-units" aria-label="Use degrees ${state.fahrenheit ? "Celsius" : "Fahrenheit"}">${state.fahrenheit ? "°F / °C" : "°C / °F"}</button>`;
+  }
+
+  async function forecastAction(button) {
+    const panel = button.closest(".amc-night");
+    const night = state.weather.find(item => item.dateKey === panel.dataset.night);
+    if (!night) return;
+    const step = Number(button.dataset.step);
+    if (!step) {
+      if (button.matches(".amc-units")) state.fahrenheit = !state.fahrenheit;
+      else state.period = Number(button.dataset.period);
+      root.querySelectorAll(".amc-night").forEach(node => {
+        const data = state.weather.find(item => item.dateKey === node.dataset.night);
+        if (!data) return;
+        node.querySelectorAll("[data-period]").forEach((item,i) => item.setAttribute("aria-pressed", i === state.period));
+        node.querySelector(".amc-period-band").setAttribute("x", state.period * 80);
+        node.querySelector(".amc-conditions").innerHTML = conditions(data);
+      });
+      if (button.matches(".amc-units")) panel.querySelector(".amc-units").focus({ preventScroll: true });
+      return;
+    }
+    const next = addIsoDate(night.dateKey, step);
+    const message = panel.querySelector(".amc-night-message");
+    if (!state.weather.some(item => item.dateKey === next)) {
+      message.textContent = "Forecasts cover up to 7 days starting today.";
+      return;
+    }
+    const id = next.slice(0,7);
+    const day = Number(next.slice(8));
+    if (!manifest.some(entry => entry.id === id)) {
+      message.textContent = "This calendar month is not available yet.";
+      return;
+    }
+    if (isMobileCarousel()) {
+      if (state.monthId !== id) await transitionMobileMonth(step, day, id);
+      else beginMobileNavigation(day, true);
+      return;
+    }
+    try {
+      if (state.monthId !== id) await showMonth(id, { selectedDay: day, direction: step });
+      if (state.monthId !== id) return;
+      if (state.expandedDay !== day) selectDay(day);
+      const destination = els.detail.querySelector(".amc-night");
+      destination?.querySelector(`[data-step="${step}"]`)?.focus({ preventScroll: true });
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const element of [destination, els.grid.querySelector('.amc-day[aria-expanded="true"] .amc-expanded')]) {
+          element?.animate?.([{ opacity: .4, translate: `${step*7}px 0` },{ opacity: 1, translate: "0 0" }], {duration: 230, easing: "ease-out"});
+        }
+      }
+    } catch {
+      message.textContent = "Could not load this date. Try again.";
+    }
   }
 
   function weatherUpdatedLine() {
@@ -2263,8 +2416,11 @@
     showLocationMessage(state.locationName, "Local timing and forecast are using your selected location.", false);
     saveLocation();
     recalculateLocationData();
+    state.weather = [];
+    state.weatherUpdatedAt = null;
+    state.weatherState = "loading";
     renderAll();
-    updateWeather();
+    updateWeather(true);
     if (!options.skipReverseGeocode) reverseGeocode(safeLat, safeLon).then(result => {
       if (!result || state.locationRequestId !== locationRequestId) return;
       state.locationName = result.name || state.locationName;
@@ -2301,10 +2457,12 @@
   async function updateWeather(force = false) {
     if (!state.hasLocation) return;
     const now = Date.now();
-    if (!force && state.weatherUpdatedAt && now - state.weatherUpdatedAt.getTime() < weatherRefreshMs) return;
+    if (!force && (state.weatherState === "loading" || (state.weatherUpdatedAt && now - state.weatherUpdatedAt.getTime() < weatherRefreshMs && state.weather[0]?.dateKey === observingDateKey()))) return;
     const requestId = ++state.weatherRequestId;
-    state.weatherState = "loading";
-    refreshLivePanels();
+    if (!state.weather.length) {
+      state.weatherState = "loading";
+      refreshLivePanels();
+    }
     try {
       const params = new URLSearchParams({
         latitude: state.lat.toFixed(3),
@@ -2335,7 +2493,10 @@
     } catch {
       if (requestId !== state.weatherRequestId) return;
       state.weatherState = "error";
-      refreshLivePanels();
+      state.weather = [];
+      state.weatherUpdatedAt = null;
+      if (closePicker) pendingWeatherRender = true;
+      else { renderCalendar(); renderDetail(); }
       scheduleWeatherRefresh(weatherRetryMs);
     }
   }
@@ -2394,7 +2555,9 @@
   }
 
   function slotAverage(byKey, dateKey, hours, label) {
-    const samples = hours.map(hour => byKey.get(`${dateKey}T${String(hour).padStart(2, "0")}:00`)).filter(Boolean);
+    const readings = hours.map(hour => byKey.get(`${dateKey}T${String(hour).padStart(2, "0")}:00`));
+    const samples = readings.filter(Boolean);
+    const cloudHours = readings.map(sample => sample?.cloud ?? null);
     const cloud = avg(samples.map(sample => sample.cloud));
     const temperature = avg(samples.map(sample => sample.temperature));
     const humidity = avg(samples.map(sample => sample.humidity));
@@ -2423,7 +2586,7 @@
       else if (cloud > 20 || precipitation >= 15 || wind >= 15 || gusts >= 25 || humidity >= 90) observingScore = Math.min(observingScore, 77);
       else if (cloud > 10 || precipitation > 5 || humidity > 80 || visibility < 15000) observingScore = Math.min(observingScore, 89);
     }
-    return { label, cloud, temperature, humidity, dewPoint, precipitation, wind, gusts, visibility, cape, code, transparency, seeing, observingScore, kind: weatherKind(code, cloud) };
+    return { label, cloudHours, cloud, temperature, humidity, dewPoint, precipitation, wind, gusts, visibility, cape, code, transparency, seeing, observingScore, kind: weatherKind(code, cloud) };
   }
 
   function calculateDailySky(day) {
@@ -2606,7 +2769,7 @@
 
   function goToToday(option) {
     const smooth = typeof option === "boolean" ? option : true;
-    const today = new Date();
+    const today = observingDate();
     const todayId = monthIdFromParts(today.getFullYear(), today.getMonth());
     if (!manifest.some(item => item.id === todayId)) return;
     if (state.monthId === todayId) {
@@ -2630,7 +2793,7 @@
 
   function updateTodayButton() {
     if (!els.today || !state.month) return;
-    const today = new Date();
+    const today = observingDate();
     const todayId = monthIdFromParts(today.getFullYear(), today.getMonth());
     const loaded = manifest.some(item => item.id === todayId);
     const selected = state.monthId === todayId && state.selectedDay === today.getDate() && state.expandedDay === today.getDate();
@@ -2930,7 +3093,10 @@
 
   function scheduleWeatherRefresh(delay = weatherRefreshMs) {
     if (state.weatherTimer) window.clearTimeout(state.weatherTimer);
-    state.weatherTimer = window.setTimeout(() => updateWeather(true), delay);
+    const today = observingDate();
+    const midnight = zonedDate(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const untilTomorrow = Math.max(1000, midnight.getTime() - Date.now() + 1000);
+    state.weatherTimer = window.setTimeout(() => updateWeather(true), Math.min(delay, untilTomorrow));
   }
 
   function scheduleNowRefresh() {
@@ -2991,48 +3157,86 @@
     postEmbedMessage({ type: "amc:theme-state", theme: safeTheme });
   }
 
-  function handleWeatherTipIn(event) {
-    const segment = event.target.closest?.(".amc-weather-segments i");
-    if (segment) showWeatherTooltip(segment);
+  function readPersonalEvents() {
+    try {
+      const rows = JSON.parse(safeStorageGet(personalKey) || "[]");
+      if (!Array.isArray(rows)) return [];
+      return rows.filter(row => typeof row?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.date)
+        && typeof row.title === "string" && row.title.trim() && typeof row.copy === "string")
+        .map(({date,title,copy}) => ({ date, title: title.slice(0,80), copy: copy.slice(0,240), type: "personal" }));
+    } catch { return []; }
   }
 
-  function handleWeatherTipOut(event) {
-    if (event.target.closest?.(".amc-weather-segments i")) hideWeatherTooltip();
+  function eventControls(day) {
+    const count = personalEvents.filter(item => item.date === calendarDate(day)).length;
+    return `<button type="button" class="amc-my-events" data-event-day="${day}">${count ? `My Events (${count})` : "+ My Events"}</button>`;
   }
 
-  function handleWeatherTipClick(event) {
-    const segment = event.target.closest?.(".amc-weather-segments i");
-    if (!segment) return;
-    event.stopPropagation();
-    showWeatherTooltip(segment);
-  }
-
-  function showWeatherTooltip(segment) {
-    const text = segment.dataset.tooltip;
-    if (!text) return;
-    const time = document.createElement("b");
-    const detail = document.createElement("span");
-    time.textContent = segment.dataset.tooltipTime || "Time window";
-    detail.textContent = text;
-    els.tooltip.replaceChildren(time, detail);
-    els.tooltip.classList.add("is-visible");
-    positionWeatherTooltip(segment);
-  }
-
-  function hideWeatherTooltip() {
-    els.tooltip.classList.remove("is-visible");
-  }
-
-  function positionWeatherTooltip(segment) {
-    const rootRect = root.getBoundingClientRect();
-    const segmentRect = segment.getBoundingClientRect();
-    const tooltipRect = els.tooltip.getBoundingClientRect();
-    const halfWidth = tooltipRect.width / 2;
-    const x = clamp(segmentRect.left + segmentRect.width / 2 - rootRect.left, halfWidth + 10, rootRect.width - halfWidth - 10);
-    let y = segmentRect.top - rootRect.top - tooltipRect.height - 10;
-    if (y < 10) y = segmentRect.bottom - rootRect.top + 10;
-    els.tooltip.style.left = `${x}px`;
-    els.tooltip.style.top = `${clamp(y, 10, rootRect.height - tooltipRect.height - 10)}px`;
+  function manageEvents(day) {
+    const date = calendarDate(day);
+    const dialog = document.createElement("dialog");
+    dialog.className = "amc-event-editor";
+    dialog.setAttribute("aria-labelledby", "amc-editor-title");
+    root.append(dialog);
+    const initial = safeStorageGet(personalKey);
+    const rows = readPersonalEvents();
+    const entries = rows.map((row,index) => row.date === date
+      ? `<button type="button" data-edit="${index}">Edit · ${escapeHtml(row.title)}</button>` : "").join("");
+    dialog.innerHTML = `<form>
+      <strong id="amc-editor-title">My Events · ${shortWeatherDate(date)} ${date.slice(0,4)}</strong>
+      ${entries}
+      <label>Event title<input name="eventTitle" maxlength="80" required autocomplete="off" placeholder="Add an event"></label>
+      <label>Notes (optional)<textarea name="notes" maxlength="240" rows="3"></textarea></label>
+      <small>Saved only in this browser on this site. Anyone using this browser can see your events. Clearing site data removes them.</small>
+      <span role="status"></span>
+      <footer><button type="button" hidden data-delete>Delete</button><button type="button" data-cancel>Cancel</button><button type="submit">Save</button></footer>
+    </form>`;
+    const form = dialog.querySelector("form");
+    const title = form.elements.eventTitle;
+    const notes = form.elements.notes;
+    const remove = form.querySelector("[data-delete]");
+    const status = form.querySelector('[role="status"]');
+    let editing = -1;
+    dialog.addEventListener("close", () => dialog.remove(), { once:true });
+    form.querySelector("[data-cancel]").onclick = () => dialog.close();
+    form.querySelectorAll("[data-edit]").forEach(button => button.onclick = () => {
+      editing = Number(button.dataset.edit);
+      title.value = rows[editing].title;
+      notes.value = rows[editing].copy;
+      remove.hidden = false;
+      remove.textContent = "Delete";
+      title.focus();
+    });
+    function commit(next) {
+      if (initial !== safeStorageGet(personalKey)) {
+        status.textContent = "Events changed in another tab. Reopen My Events to reload.";
+        return;
+      }
+      if (!safeStorageSet(personalKey, JSON.stringify(next))) {
+        status.textContent = "Could not save. Check your browser’s site storage settings.";
+        return;
+      }
+      if (!next.length) safeStorageRemove(personalKey);
+      personalEvents = next;
+      dialog.close();
+      renderCalendar();
+      renderDetail();
+      lockCalendarRow();
+      scheduleEmbedResize();
+    }
+    remove.onclick = () => {
+      if (remove.textContent === "Delete") remove.textContent = "Confirm delete";
+      else commit(rows.filter((_,i) => i !== editing));
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!title.value.trim()) { status.textContent = "Enter an event title."; return; }
+      const next = rows.slice();
+      next[editing < 0 ? rows.length : editing] = { date, title:title.value.trim(), copy:notes.value.trim(), type:"personal" };
+      commit(next);
+    };
+    dialog.showModal();
+    title.focus();
   }
 
   function dayEvents(day) {
@@ -3040,6 +3244,8 @@
     if (state.exactMoon[day] && !events.some(item => item.type === "moon")) {
       events.unshift({ type: "moon", title: state.exactMoon[day], copy: "Exact lunar phase.", fact: "Lunar phase marker.", sourceIds: ["astronomyEngine", "nasaSvs"], media: null });
     }
+    const date = calendarDate(day);
+    events.push(...personalEvents.filter(entry => entry.date === date));
     return events.sort((left, right) => eventImportance(right) - eventImportance(left));
   }
 
@@ -3058,7 +3264,7 @@
 
   function tagsFor(events) {
     const seen = new Set();
-    return events.filter(item => {
+    return [...events].sort((a,b) => Number(b.type === "personal") - Number(a.type === "personal")).filter(item => {
       if (!item?.type || seen.has(item.type)) return false;
       seen.add(item.type);
       return true;
@@ -3076,13 +3282,11 @@
   }
 
   function phaseName(age) {
-    if (age < 1 || age > 28.6) return "New Moon";
-    if (age < 6.6) return "Waxing Crescent";
-    if (age < 8.2) return "First Quarter";
-    if (age < 13.6) return "Waxing Gibbous";
-    if (age < 16.2) return "Full Moon";
-    if (age < 21.6) return "Waning Gibbous";
-    if (age < 23.2) return "Last Quarter";
+    // Only the published UTC phase dates get exact phase labels.
+    const quarter = 29.530588853 / 4;
+    if (age < quarter) return "Waxing Crescent";
+    if (age < 2 * quarter) return "Waxing Gibbous";
+    if (age < 3 * quarter) return "Waning Gibbous";
     return "Waning Crescent";
   }
 
@@ -3111,8 +3315,19 @@
     return currentCalendarDay() || newMoonDay() || 1;
   }
 
+  // Date-only values for the calendar, expressed in the observing site's time zone.
+  function observingDateKey() {
+    const {year,month,day} = zonedDateParts(new Date());
+    return [year,month,day].join("-");
+  }
+
+  function observingDate() {
+    const {year,month,day} = zonedDateParts(new Date());
+    return new Date(+year,+month-1,+day,12);
+  }
+
   function currentCalendarDay() {
-    const now = new Date();
+    const now = observingDate();
     return now.getFullYear() === state.month.year && now.getMonth() === state.month.monthIndex ? now.getDate() : null;
   }
 
@@ -3727,7 +3942,7 @@
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("month");
     if (params.get("snapshot") === "1" && requested && manifest.some(item => item.id === requested)) return requested;
-    const todayId = monthIdFromParts(new Date().getFullYear(), new Date().getMonth());
+    const todayId = observingDateKey().slice(0,7);
     if (manifest.some(item => item.id === todayId)) return todayId;
     const defaultEntry = manifest.find(item => item.default) || manifest[manifest.length - 1];
     return defaultEntry?.id || "2026-07";
@@ -3797,67 +4012,8 @@
     return `var(--observing-${key})`;
   }
 
-  function segmentColour(segment, metric) {
-    if (!Number.isFinite(segment.observingScore)) return observingColour("unavailable");
-    if (metric === "observing") return observingColour(observingRating(segment.observingScore).key);
-    if (metric === "cloud") return cloudColour(segment.cloud);
-    if (metric === "temperature") return temperatureColour(segment.temperature);
-    if (metric === "transparency") return transparencyColour(segment.transparency);
-    if (metric === "seeing") return seeingColour(segment.seeing);
-    if (metric === "wind") return windColour(segment.wind);
-    return "rgba(139,146,156,.28)";
-  }
-
-  function segmentTooltip(segment, metric) {
-    if (!Number.isFinite(segment.observingScore)) return "Forecast unavailable for this interval";
-    if (metric === "observing") return `Conditions: ${observingRating(segment.observingScore).label}`;
-    if (metric === "cloud") return `Cloud: ${Math.round(segment.cloud)}%`;
-    if (metric === "temperature") return `Temperature: ${Math.round(segment.temperature)}°C`;
-    if (metric === "transparency") return `Transparency: ${transparencyLabel(segment.transparency)}`;
-    if (metric === "seeing") return `Seeing: ${seeingLabel(segment.seeing)}`;
-    if (metric === "wind") return `Wind: ${Math.round(segment.wind)} km/h`;
-    return "Unavailable";
-  }
-
-  function cloudColour(value) {
-    if (value <= 10) return observingColour("excellent");
-    if (value <= 25) return observingColour("good");
-    if (value <= 45) return observingColour("fair");
-    if (value <= 70) return observingColour("average");
-    return observingColour("poor");
-  }
-
-  function transparencyColour(value) {
-    if (value >= 82) return observingColour("excellent");
-    if (value >= 68) return observingColour("good");
-    if (value >= 52) return observingColour("fair");
-    if (value >= 35) return observingColour("average");
-    return observingColour("poor");
-  }
-
-  function seeingColour(value) {
-    if (value >= 82) return observingColour("excellent");
-    if (value >= 68) return observingColour("good");
-    if (value >= 52) return observingColour("fair");
-    if (value >= 35) return observingColour("average");
-    return observingColour("poor");
-  }
-
-  function windColour(value) {
-    if (value <= 6) return observingColour("excellent");
-    if (value <= 12) return observingColour("good");
-    if (value <= 20) return observingColour("fair");
-    if (value <= 30) return observingColour("average");
-    return observingColour("poor");
-  }
-
-  function temperatureColour(value) {
-    // Temperature is physical, not an observing-quality score: blue to red means cold to hot.
-    if (value < 0) return "#3f75c6";
-    if (value < 10) return "#78a7d8";
-    if (value < 18) return "#e0c769";
-    if (value < 26) return "#d88e52";
-    return "#ba5655";
+  function segmentColour(segment) {
+    return observingColour(observingRating(segment.observingScore).key);
   }
 
   function weatherKind(code, cloud) {
