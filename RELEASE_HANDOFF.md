@@ -1,9 +1,21 @@
 # Release handoff
 
-28 December 2026 · Version 1.3 · codex/version-1-3 from 83692b8 (live 1.2.1).
+## Version 1.3 shipped 28 December 2026
 
-Implemented linked daily forecasts with selectable four-hour intervals and hourly clouds, units, personal events, on-demand OpenNGC and AstroNexus targets, J2000 input, aligned recommendations, highlight illustrations, article rotation and updated structured data. Added twelve January–April events and removed the duplicate February Mars–Regulus entry. All 49 phases and six seasonal/apsis records agreed with USNO. See data/2027-audit.json.
+The release branch codex/version-1-3 started at 83692b8. Commit fa69abaa819ddc7abaccf220f22fcc09ba850d40 merged to main via [PR #35](https://github.com/AstromaniacMagazine/after-dark-calendar/pull/35) as 40adea6420ca85bfec356cffb64ec0fd8a3f7a7a. [Calendar integrity](https://github.com/AstromaniacMagazine/after-dark-calendar/actions/runs/52362246529) and [Pages deployment](https://github.com/AstromaniacMagazine/after-dark-calendar/actions/runs/52362244046) passed.
 
-Initial checks passed on Chrome, Firefox, WebKit and Edge for the chart. Chrome, Firefox and WebKit passed the new forecast, storage, search and New Year interaction suite at four widths. Mobile swipe and inline, first-visit privacy, image, layout, 610 calendar days and 5,474 independent altitude checks passed. Four snapshots created. Final adjustments invalidate cached weather when changing sites, use the observing time zone and reserve exact phase labels for their UTC dates.
+- The date-linked forecast shows one night, four periods, 16 hourly cloud readings, seven metrics and a °C/°F switch. It follows the observing time zone and invalidates old data on location changes.
+- My Events stores personal entries on this origin in this browser. The dialog supports adding, changing and deleting entries. The legend and privacy details explain this feature.
+- Expanded on-demand target search uses OpenNGC and AstroNexus catalogues, selected aliases and manual J2000 RA hours and declination degrees. See data/OPENGNC.md for attribution and scope.
+- Updated highlights, recommendation mix, card alignment, structured metadata and inline loader. Added twelve events in January–April 2027 and removed a duplicate February Mars–Regulus entry. Only exact UTC dates now receive exact phase labels.
 
-Pending final tests, refreshed snapshots, GitHub merge and Pages deployment, then magazine verification. No release blocker identified. Preserve unrelated untracked apps, mobile workflow, NINA and posters. Embed key 1.3-20261228a.
+## Checks
+
+- 610 days across 20 months validated. Compared 49 phases and six seasonal/apsis records with USNO for 2027. See data/2027-audit.json. Astronomy tests included USNO, JPL, polar and DST cases and 5,474 independent altitude comparisons.
+- All 110 Messier numbers, 226,031 unique designations and 97 additional lookup files validated. Coverage of individual nebula catalogues and informal aliases is partial.
+- Chrome, Edge, Firefox and WebKit passed forecast, two-way year boundary navigation, unit and period switching, saved-event reload/edit/delete and target lookup at 320, 390, 768 and 1440 px. Browser emulation only. Mobile swipe, keyboard, Today, privacy, inline, layout and release checks passed. First visit to the standalone calendar set no cookies and made no location request. This check does not cover magazine-wide consent or third-party licence terms.
+- Four 3840 × 2630 PNGs saved as ../Snapshots/ADC_{LIGHT,DARK,RED,TEAL}_1.3.png.
+- Verified the public GitHub Pages calendar and https://www.astromaniacmagazine.com/after-dark-calendar with fresh Chrome sessions. The magazine page showed build 1.3-20261228a at 1440 and 390 px. Each returned HTTP 200 weather for London then Paris, selected a second date and cloud period, displayed My Events and resolved PGC 143 with no page exceptions. Ready times from these individual magazine checks were 2.57 s and 2.08 s. Hosted inline search and simulated keyboard tests passed.
+- The existing Squarespace key 1.2.1-20261216b and optional new key 1.3-20261228a returned the same 1.3 loader. Published JS, CSS, February and a PGC group matched local files after normalising line endings and UTF-8 BOM.
+
+No outstanding 1.3 release steps. No Squarespace edit required. For optional cache invalidation, change only the loader query value to 1.3-20261228a. The mobile project, prototype workflow, NINA and posters are unrelated and were left untouched.
