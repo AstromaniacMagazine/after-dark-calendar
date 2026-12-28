@@ -18,3 +18,5 @@ jobs:
         run: node scripts/test-forecast.mjs
       - name: Cross-check Sun and Moon calculations against USNO and JPL fixtures
         run: node scripts/test-astronomy.mjs
+      - name: Validate search coordinates and catalogue groups
+        run: node scripts/test-catalogue.mjs

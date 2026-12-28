@@ -1296,8 +1296,7 @@ body.amc-standalone-body {
   padding: 11px;
 }
 
-.amc-detail-head,
-.amc-weather-title {
+.amc-detail-head {
   align-items: center;
   display: flex;
   gap: 8px;
@@ -1469,10 +1468,6 @@ body.amc-standalone-body {
   background: #e7e3da;
 }
 
-.amc-sky-calendar[data-theme="light"] .amc-weather-card,
-.amc-sky-calendar[data-theme="light"] .amc-cell-weather-row {
-  background: #f2eee6;
-}
 
 .amc-expanded-event-list {
   display: grid;
@@ -1523,157 +1518,6 @@ body.amc-standalone-body {
   color: var(--muted);
   font-size: .76rem;
   font-weight: 400;
-}
-
-.amc-weather-grid,
-.amc-cell-weather-list {
-  display: grid;
-  gap: 7px;
-  max-height: 520px;
-  min-width: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 3px;
-}
-
-.amc-weather-card,
-.amc-cell-weather-row {
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-  overflow: hidden;
-  padding: 9px;
-}
-
-.amc-detail .amc-weather-card {
-  height: auto;
-  min-height: 166px;
-}
-
-.amc-weather-card-head {
-  align-items: center;
-  display: grid;
-  gap: 8px;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.amc-weather-card-date {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.amc-weather-card-date b {
-  font-size: .84rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.amc-weather-card-date span {
-  color: var(--muted);
-  font-size: .66rem;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.amc-weather-icons {
-  align-items: center;
-  display: inline-grid;
-  gap: 4px;
-  grid-auto-columns: 32px;
-  grid-auto-flow: column;
-  justify-content: flex-end;
-  min-width: 104px;
-}
-
-.amc-weather-icons svg {
-  color: var(--accent);
-  display: block;
-  height: 32px;
-  width: 32px;
-}
-
-.amc-weather-metrics {
-  display: grid;
-  gap: 6.6px;
-}
-
-.amc-weather-row {
-  align-items: center;
-  display: grid;
-  gap: 7.7px;
-  grid-template-columns: minmax(82px, .62fr) minmax(116px, 1fr);
-  min-width: 0;
-}
-
-.amc-weather-row b {
-  font-size: .66rem;
-  font-weight: 600;
-  line-height: 1.12;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.amc-weather-segments {
-  display: grid;
-  gap: 3px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  min-width: 0;
-}
-
-.amc-weather-segments i {
-  border-radius: 999px;
-  cursor: help;
-  display: block;
-  height: 10px;
-  min-width: 0;
-}
-
-.amc-observing-segments i {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
-  height: 11px;
-}
-
-.amc-weather-tooltip {
-  background: var(--text);
-  border-radius: var(--radius-panel);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, .24);
-  color: var(--panel);
-  font-size: .78rem;
-  font-weight: 400;
-  left: 0;
-  line-height: 1.25;
-  max-width: min(290px, calc(100% - 28px));
-  opacity: 0;
-  padding: 8px 10px;
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  transform: translate(-50%, 0);
-  transition: opacity .12s ease;
-  z-index: 120;
-}
-
-.amc-weather-tooltip.is-visible {
-  opacity: 1;
-}
-
-.amc-weather-tooltip b,
-.amc-weather-tooltip span {
-  display: block;
-}
-
-.amc-weather-tooltip b {
-  font-weight: 600;
-  margin-bottom: 2px;
 }
 
 .amc-recommendations {
@@ -2436,13 +2280,7 @@ body.amc-standalone-body {
     max-height: none;
   }
 
-  .amc-cell-mobile-extra .amc-weather-row {
-    grid-template-columns: minmax(88px, .82fr) minmax(0, 1fr);
-  }
 
-  .amc-cell-mobile-extra .amc-cell-weather-row {
-    min-height: 162px;
-  }
 
   .amc-cell-mobile-extra {
     display: grid;
@@ -2531,9 +2369,6 @@ body.amc-standalone-body {
     width: 120%;
   }
 
-  .amc-weather-row {
-    grid-template-columns: minmax(88px, .7fr) minmax(0, 1fr);
-  }
 
   .amc-target-card,
   .amc-article-promo {
@@ -3000,15 +2835,7 @@ body.amc-standalone-body {
     margin-top: 5px;
   }
 
-  .amc-cell-mobile-extra .amc-weather-grid,
-  .amc-cell-mobile-extra .amc-cell-weather-list {
-    max-height: none;
-    overflow: visible;
-  }
 
-  .amc-cell-mobile-extra .amc-cell-weather-row {
-    min-height: 0;
-  }
 
   .amc-mobile-recommendations {
     display: grid;
@@ -3498,8 +3325,7 @@ body.amc-standalone-body {
 
   .amc-actions,
   .amc-reference-row,
-  .amc-detail,
-  .amc-weather-tooltip {
+  .amc-detail {
     display: none !important;
   }
 
@@ -3562,7 +3388,6 @@ body.amc-standalone-body {
 }
 @media (max-width: 760px) {
   .amc-grid { -webkit-overflow-scrolling: touch; }
-  .amc-weather-card-date { min-width: 0; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   .amc-sky-calendar *, .amc-sky-calendar *::before, .amc-sky-calendar *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -3637,13 +3462,6 @@ body.amc-standalone-body {
   .amc-recommendations { align-self: start; margin-top: 0; }
   .amc-recommendation-group { align-content: start; }
   .amc-detail-summary { min-height: 0; overflow: auto; scrollbar-width: thin; }
-  .amc-detail .amc-weather-card-head { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .amc-weather-card-date b { white-space: nowrap; font-size: .78rem; }
-  .amc-detail .amc-weather-icons { justify-self: end; }
-  .amc-detail .amc-weather-icons { grid-auto-columns: 24px; min-width: 80px; }
-  .amc-detail .amc-weather-icons svg { width: 24px; height: 24px; }
-  .amc-detail .amc-weather-metrics { gap: 4px; }
-  .amc-weather-grid { grid-auto-rows: max-content; }
 }
 @media screen and (min-width: 1321px) {
   .amc-layout { grid-template-rows: var(--calendar-row-height, auto) auto; }
@@ -3704,19 +3522,11 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); }
   50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent); }
 }
-.amc-weather-card-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
-.amc-weather-card-date b { white-space: nowrap; }
-.amc-weather-icons { display: grid; grid-template-columns: repeat(4, 22px); gap: 0; min-width: 0; }
-.amc-weather-icon { align-items: center; display: grid; height: 22px; justify-items: center; width: 22px; }
-.amc-weather-icon svg { height: 21px; width: 21px; }
 @media screen and (min-width: 601px) {
   .amc-grid { grid-auto-rows: 120px; }
   .amc-day:not([aria-expanded="true"]) { padding-bottom: 4px; }
   .amc-detail-summary { align-content: start; display: grid; gap: 8px; }
   .amc-detail .amc-detail-title + .amc-event-list { margin-top: 0; }
-  .amc-detail .amc-weather-card-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
-  .amc-detail .amc-weather-icons { grid-template-columns: repeat(4, 22px); min-width: 0; }
-  .amc-detail .amc-weather-icons svg { height: 21px; width: 21px; }
 }
 @media (max-width: 600px) {
   .amc-source-list, .amc-expanded-top.amc-source-list { column-gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 0 8px; row-gap: 8px; }
@@ -3775,8 +3585,6 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 @media (max-width: 600px) { .amc-image-sources ul { grid-template-columns: 1fr; } }
 
 /* Beta 0.9.8b: increase the visual size without changing line or panel geometry. */
-.amc-weather-icon svg,
-.amc-detail .amc-weather-icons svg { transform: scale(1.09); transform-origin: center; }
 .amc-legend span { transform: scale(1.06); transform-origin: center; }
 @media screen and (min-width: 761px) {
   .amc-privacy {
@@ -3926,3 +3734,75 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 .amc-catalogue-credit { font-size:.72rem; margin:6px 0; color:var(--muted); }
 .amc-sky-calendar .amc-catalogue-credit a { color:var(--readable-link); text-decoration:underline; }
 .amc-detail:has(.amc-target-picker) { overflow:visible; }
+
+/* One night, four observing windows. Scope interactive controls to the embed. */
+.amc-sky-calendar .amc-weather { min-width:0; margin-top:0; text-align:left; white-space:normal; }
+.amc-sky-calendar .amc-forecast-window-note { font-size:.87rem; line-height:1.25; }
+.amc-sky-calendar .amc-night { gap:7px; grid-template-columns:minmax(0,1fr); container-type:inline-size; }
+.amc-night-head,.amc-events-heading { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.amc-night-head b { text-align:center; font-size:clamp(13px,4.25cqi,17px); line-height:1.2; color:var(--text); }
+.amc-sky-calendar :is(.amc-night button,.amc-my-events,.amc-event-editor button) {
+  appearance:none; font:inherit; font-weight:600; font-size:12px; line-height:1.2; text-transform:none;
+  min-width:0; border:1px solid var(--line); border-radius:9px; padding:5px 7px; margin:0;
+  background:var(--panel); color:var(--text); cursor:pointer; letter-spacing:normal; min-height:32px;
+}
+.amc-sky-calendar .amc-night-head button { font-size:24px; width:34px; padding:0; flex:none; }
+.amc-sky-calendar .amc-night button:is(:hover,:focus-visible,[aria-pressed=true]) {
+  border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--panel));
+}
+.amc-night-message:empty { display:none; }
+.amc-night-message { color:var(--text); font-size:13px; text-align:center; }
+.amc-periods,.amc-conditions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.amc-sky-calendar .amc-periods button { display:grid; place-items:center; gap:2px; font-variant-numeric:tabular-nums; padding:5px 0; }
+.amc-periods svg { width:26px; height:26px; }
+.amc-cloud-title { text-align:center; font-size:12px; font-weight:600; color:var(--text); line-height:1.2; }
+.amc-cloud-plot {
+  display:grid; grid-template-columns:repeat(4,1fr) 0; position:relative;
+  margin:3px 14px 0 33px; row-gap:4px; font-size:10px; font-weight:500; color:var(--muted);
+}
+.amc-cloud-plot svg { grid-column:1/-1; width:100%; height:76px; color:var(--accent); overflow:visible; }
+.amc-cloud-plot span:first-child { position:absolute; right:calc(100% + 5px); top:-19px; line-height:38px; text-align:right; }
+.amc-cloud-plot span:not(:first-child) { justify-self:start; transform:translateX(-50%); line-height:1.2; }
+.amc-conditions { grid-template-columns:repeat(6,minmax(0,1fr)); text-align:center; }
+.amc-reading {
+  display:grid; grid-column:span 2; justify-items:center; gap:2px; border-radius:8px; color:var(--text);
+  background:var(--panel); padding:6px 1px; font-size:13px; line-height:1.15; min-width:0;
+}
+.amc-reading:nth-child(-n+2) { grid-column:span 3; font-size:16px; }
+.amc-reading:first-child { box-shadow:inset 0 -4px var(--rating); background:color-mix(in srgb,var(--rating) 14%,var(--panel)); }
+.amc-reading svg { width:18px; height:18px; color:var(--accent); }
+.amc-reading small { font-size:clamp(10px,3.35cqi,12px); color:var(--muted); overflow-wrap:anywhere; }
+.amc-sky-calendar .amc-units { grid-column:span 2; color:var(--accent); }
+.amc-night-foot,.amc-night-foot .amc-weather-updated { color:var(--muted); text-align:center; font-size:11px; line-height:1.3; }
+.amc-sky-calendar { --personal:#ff86c1; }
+.amc-sky-calendar[data-theme=light] { --personal:#bf1466; }
+.amc-sky-calendar .personal { --event-colour:var(--personal); }
+.amc-sky-calendar :is(.amc-legend span,.amc-tag,.amc-event,.amc-event-mini,.amc-expanded-event).personal,
+.amc-sky-calendar .amc-my-events { color:var(--personal); }
+.amc-sky-calendar .amc-my-events { border-color:color-mix(in srgb,var(--personal) 55%,var(--line)); justify-self:end; white-space:nowrap; }
+.amc-event.personal,.amc-expanded-event.personal { overflow-wrap:anywhere; }
+.amc-sky-calendar dialog.amc-event-editor {
+  width:min(390px,92vw); max-height:85dvh; overflow:auto; margin:auto; padding:18px;
+  color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  box-shadow:0 14px 60px #0005; font-size:15px; text-align:left;
+}
+.amc-event-editor::backdrop { background:#03091499; }
+.amc-event-editor form,.amc-event-editor label { display:grid; gap:9px; grid-template-columns:minmax(0,1fr); }
+.amc-event-editor label,.amc-event-editor small { color:var(--muted); font-size:13px; }
+.amc-event-editor footer { display:flex; justify-content:flex-end; gap:6px; }
+.amc-sky-calendar .amc-event-editor :is(input,textarea) { box-sizing:border-box; width:100%; color:var(--text); background:var(--panel-soft); font:inherit; font-size:16px; border-radius:6px; padding:8px; border:1px solid var(--line-strong); }
+.amc-sky-calendar .amc-event-editor button { min-height:38px; overflow-wrap:anywhere; }
+.amc-sky-calendar .amc-event-editor [type=submit] { background:#a6185a; color:white; padding-inline:16px; }
+.amc-sky-calendar .amc-picker-top { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; align-items:center; }
+.amc-sky-calendar .amc-picker-top :is(input[type=search],button) { box-sizing:border-box; margin:0; padding:4px 8px; min-height:32px; height:32px; width:100%; min-width:0; max-width:100%; }
+.amc-recommendation-group { grid-template-rows:auto 1fr; }
+.amc-target-card { grid-template-rows:1fr auto; }
+.amc-target-copy { align-self:stretch; grid-template-rows:auto 1fr auto; }
+.amc-sky-calendar .amc-card-chart { align-self:end; }
+@media (min-width:1051px) {
+  .amc-related-grid { padding-bottom:9px; grid-template-rows:1fr 1fr; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .amc-periods button { transition:background .16s, border-color .16s; }
+  .amc-period-band { transition:x .2s ease-out; }
+}

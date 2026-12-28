@@ -125,7 +125,7 @@ try {
   assert.equal(await page.evaluate(() => {
     const active = document.querySelector(".amc-day.is-mobile-active");
     const recommendations = active?.querySelector(".amc-mobile-recommendations");
-    const forecast = active?.querySelector(".amc-cell-weather-list");
+    const forecast = active?.querySelector(".amc-night");
     return Boolean(recommendations && forecast && (forecast.compareDocumentPosition(recommendations) & Node.DOCUMENT_POSITION_FOLLOWING));
   }), true, "The mobile forecast must appear before targets and related articles");
   assert.equal(await page.locator(".amc-day.is-mobile-active [data-now-detail]").count(), 1, "Moon chart is missing its live time/date/altitude label");
@@ -145,7 +145,7 @@ try {
   const cdp = await context.newCDPSession(page);
   for (const selector of [
     ".amc-day.is-mobile-active .amc-chart",
-    ".amc-day.is-mobile-active .amc-cell-weather-list",
+    ".amc-day.is-mobile-active .amc-night",
     ".amc-day.is-mobile-active .amc-target-card",
     ".amc-day.is-mobile-active .amc-article-promo"
   ]) {

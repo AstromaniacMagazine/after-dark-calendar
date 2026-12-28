@@ -33,7 +33,7 @@ const boxes=page=>page.evaluate(()=>Object.fromEntries([...document.querySelecto
 try{
  for(const width of [1920,1440,1300,1024,768]){
   const {context,page}=await setup({width,height:1080},true);
-  await page.waitForFunction(()=>document.querySelectorAll('.amc-weather-card').length===7);
+  await page.waitForFunction(()=>document.querySelectorAll('.amc-day.has-observing').length===5);
   for(const day of [1,4,7,27,31]){
    const before=await boxes(page);
    await page.evaluate(day=>document.querySelector(`.amc-day[data-day="${day}"]`).click(),day);
@@ -59,11 +59,14 @@ try{
    const closed=await boxes(page);
    for(const [id,rect]of Object.entries(before).filter(([id])=>id.startsWith('day')))for(const axis of ['x','y'])assert(Math.abs(rect[axis]-closed[id][axis])<.3,`Collapse moved ${id}`);
   }
-  const headers=await page.locator('.amc-detail .amc-weather-card-date b').evaluateAll(els=>els.map(el=>{const range=document.createRange();range.selectNodeContents(el);return {lines:range.getClientRects().length,fits:el.scrollWidth<=el.clientWidth}}));
+  assert.equal(await page.locator('.amc-detail .amc-night').count(),1);
+  const headers=await page.locator('.amc-detail .amc-night-head b').evaluateAll(els=>els.map(el=>{const range=document.createRange();range.selectNodeContents(el);return {lines:range.getClientRects().length,fits:el.scrollWidth<=el.clientWidth}}));
   assert(headers.every(h=>h.lines===1&&h.fits),`${width} forecast date wraps or clips: ${JSON.stringify(headers)}`);
-  const iconRows=await page.locator('.amc-detail .amc-weather-card').evaluateAll(cards=>cards.map(card=>{const head=card.querySelector('.amc-weather-card-head'),date=head.querySelector('.amc-weather-card-date').getBoundingClientRect(),icons=[...head.querySelectorAll('.amc-weather-icon')],slots=[...card.querySelectorAll('.amc-weather-row:first-child .amc-weather-segments i')];return {icons:icons.length,slots:slots.length,sameLine:icons.every(icon=>{const r=icon.getBoundingClientRect();return r.top<date.bottom&&r.bottom>date.top}),fits:head.scrollWidth<=head.clientWidth}}));
-  assert(iconRows.every(row=>row.icons===4&&row.slots===4&&row.sameLine&&row.fits),`${width} forecast icons do not share the date line or four intervals: ${JSON.stringify(iconRows)}`);
-  assert(await page.locator('.amc-detail .amc-weather-card').evaluateAll(els=>els.every(el=>el.querySelector('.amc-weather-row:last-child').getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom-3)),`${width} last forecast metric is clipped`);
+  const panel = page.locator('.amc-detail .amc-night');
+  assert.equal(await panel.locator('[data-period] svg').count(),4);
+  assert.equal(await panel.locator('.amc-cloud-plot circle').count(),16);
+  assert.equal(await panel.locator('.amc-reading').count(),7);
+  assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
   assert.equal(await page.locator('.amc-day[data-day="12"]').evaluate(el=>Math.round(el.getBoundingClientRect().height)),120);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   if(output&&width===1920){await fs.mkdir(output,{recursive:true});await page.evaluate(()=>document.querySelector('.amc-day[data-day="27"]').click());for(const theme of ['light','dark','red','teal']){while(await page.locator('#amc-after-dark-calendar').getAttribute('data-theme')!==theme)await page.locator('#amc-theme-toggle').click();await page.screenshot({path:path.join(output,`POLISH_${theme.toUpperCase()}.png`),fullPage:true});}}
@@ -94,11 +97,14 @@ try{
  results.darkMoonRecommendations='seasonal dark nebula and contextual article/review on November and December New Moon';
  if(output){
   const seeded=await setup({width:390,height:844},true);
-  await seeded.page.waitForFunction(()=>document.querySelectorAll('.amc-day.is-mobile-active .amc-cell-weather-row').length===7);
+  await seeded.page.waitForFunction(()=>document.querySelector('.amc-day.has-observing'));
+  await seeded.page.locator('.amc-mobile-day-chip[data-day="27"][data-month-id="2026-10"]').click();
+  await seeded.page.locator('.amc-day.is-mobile-active .amc-night').waitFor();
   for(const width of [320,390,430]){
    await seeded.page.setViewportSize({width,height:844});
-   const rows=await seeded.page.locator('.amc-day.is-mobile-active .amc-cell-weather-row .amc-weather-card-head').evaluateAll(heads=>heads.map(head=>{const date=head.querySelector('.amc-weather-card-date').getBoundingClientRect(),icons=[...head.querySelectorAll('.amc-weather-icon')];return {count:icons.length,fits:head.scrollWidth<=head.clientWidth,sameLine:icons.every(icon=>{const r=icon.getBoundingClientRect();return r.top<date.bottom&&r.bottom>date.top})}}));
-   assert(rows.every(row=>row.count===4&&row.fits&&row.sameLine),`${width}px mobile forecast header wraps or clips: ${JSON.stringify(rows)}`);
+   const panel=seeded.page.locator('.amc-day.is-mobile-active .amc-night');
+   assert.equal(await panel.locator('[data-period] svg').count(),4);
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   }
   await seeded.page.setViewportSize({width:390,height:844});
   await seeded.page.screenshot({path:path.join(output,'POLISH_MOBILE_FORECAST_ORDER.png'),fullPage:true});

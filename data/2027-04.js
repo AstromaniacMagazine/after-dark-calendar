@@ -1,4 +1,4 @@
-// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-28. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,18 @@
     "28": "Last Quarter 20:18 UTC"
   },
   "eventData": {
+    "4": [
+      {
+        "type": "sky",
+        "title": "Venus near the Moon",
+        "copy": "Venus passes 3.3° south of the Moon at about 06:49 UTC. Look for the slender waning crescent before sunrise where both are visible.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "6": [
       {
         "type": "moon",
@@ -58,6 +70,18 @@
         "title": "Moon near Jupiter",
         "copy": "Jupiter passes 1.0° north of the Moon around 15:01 UTC. Check the geometry from your site before planning a tight composition with the waxing Moon.",
         "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "16": [
+      {
+        "type": "sky",
+        "title": "Mars and Regulus near the Moon",
+        "copy": "Mars passes 3.3° north of the Moon at 01:00 UTC. Regulus follows 1.6° north at 13:21 UTC. Check the changing geometry for your local night.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -111,6 +135,18 @@
         "mediaKey": "meteor"
       }
     ],
+    "27": [
+      {
+        "type": "sky",
+        "title": "Moon at apogee",
+        "copy": "At 21:21 UTC the Moon is about 404,170 km from Earth’s centre. A long lens can bring out the shadows along the terminator near last quarter.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "28": [
       {
         "type": "moon",
@@ -155,12 +191,12 @@
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
     "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
+    "note": "Primary phase instants in Universal Time, checked 28 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 28 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",

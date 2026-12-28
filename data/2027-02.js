@@ -1,4 +1,4 @@
-// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-28. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -22,6 +22,16 @@
         "title": "Mercury at greatest eastern elongation",
         "copy": "Around 06:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the evening twilight; visibility depends on latitude and horizon.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      },
+      {
+        "type": "sky",
+        "title": "Moon at apogee",
+        "copy": "The Moon is about 406,189 km from Earth’s centre at 13:31 UTC. Its small apparent diameter helps explain why the solar eclipse on 6 February is annular.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -97,6 +107,18 @@
         "mediaKey": "pleiades"
       }
     ],
+    "18": [
+      {
+        "type": "sky",
+        "title": "Moon near Pollux",
+        "copy": "Pollux passes 4.4° north of the Moon around 09:50 UTC. Allow a wider field if including Castor.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "19": [
       {
         "type": "opposition",
@@ -147,18 +169,20 @@
       {
         "type": "sky",
         "title": "Mars near Regulus",
-        "copy": "Mars passes about 3.8° north of Regulus at 04:31 UTC. A wide-field pairing is possible where both are above the horizon; exact framing and visibility depend on location.",
-        "fact": "Times are UTC; the local observing date may differ.",
+        "copy": "Mars passes 3.8° north of Regulus around 04:31 UTC. Frame Mars with Regulus in Leo to compare their warm and cool colours.",
+        "fact": "Global alignment time. Check local darkness and altitude.",
         "sourceIds": [
           "almanac2027"
         ],
         "mediaKey": "planets"
-      },
+      }
+    ],
+    "24": [
       {
         "type": "sky",
-        "title": "Mars near Regulus",
-        "copy": "Mars passes 3.8° north of Regulus around 04:31 UTC. Frame Mars with Regulus in Leo to compare their warm and cool colours.",
-        "fact": "Global alignment time. Check local darkness and altitude.",
+        "title": "Spica near the Moon",
+        "copy": "Spica passes 2.9° north of the waning Moon around 17:14 UTC. Try a second, longer exposure for the star field.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -219,12 +243,12 @@
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
     "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
+    "note": "Primary phase instants in Universal Time, checked 28 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 28 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",

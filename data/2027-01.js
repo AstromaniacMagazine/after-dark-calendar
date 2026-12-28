@@ -1,4 +1,4 @@
-// Audited 2026-12-16. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-28. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -16,6 +16,18 @@
     "29": "Last Quarter 10:55 UTC"
   },
   "eventData": {
+    "1": [
+      {
+        "type": "sky",
+        "title": "Spica near the Moon",
+        "copy": "Spica passes 2.8° north of the Moon around 00:29 UTC. Use a short exposure to keep the bright lunar limb sharp.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "3": [
       {
         "type": "sky",
@@ -96,6 +108,18 @@
         "mediaKey": "pleiades"
       }
     ],
+    "21": [
+      {
+        "type": "sky",
+        "title": "Moon at perigee",
+        "copy": "The Moon reaches a distance of about 357,285 km from Earth’s centre at 21:49 UTC, less than a day before full Moon. Try a matched focal-length comparison with a more distant full Moon.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "22": [
       {
         "type": "moon",
@@ -144,6 +168,18 @@
         ],
         "mediaKey": null
       }
+    ],
+    "31": [
+      {
+        "type": "sky",
+        "title": "Moon near Antares",
+        "copy": "Antares passes about 0.4° north of the Moon at 22:48 UTC. Check local circumstances before planning this close pairing.",
+        "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
     ]
   },
   "monthIntel": [
@@ -173,16 +209,16 @@
     }
   ]
 };
-  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 16 December 2026. Takes precedence over the older rounded almanac."}, ...{
+  data.sources = { ...shared.sources, usnoSeasons2027: {"label": "US Naval Observatory 2027 seasons and apsides", "url": "https://aa.usno.navy.mil/api/seasons?year=2027", "note": "Exact UT season and Earth apsis times, checked 28 December 2026. Takes precedence over the older rounded almanac."}, ...{
   "usnoPhases2027": {
     "label": "US Naval Observatory 2027 Moon phases",
     "url": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
-    "note": "Primary phase instants in Universal Time, checked 16 December 2026. Local dates may differ."
+    "note": "Primary phase instants in Universal Time, checked 28 December 2026. Local dates may differ."
   },
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 16 December 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 28 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",

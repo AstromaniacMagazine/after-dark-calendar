@@ -62,8 +62,8 @@ function geometricAltitude(target, date, lat, lon) {
 }
 
 const {chartCatalogue, targetSegments, visibleSegments, holidayClass, moonAltitudeSvg, chartSeries} = sandbox.testApi;
-assert.equal(chartCatalogue.length, 36);
-assert.equal(new Set(chartCatalogue.map(t => t.name)).size, 36);
+assert.equal(chartCatalogue.length, 46);
+assert.equal(new Set(chartCatalogue.map(t => t.name)).size, 46);
 const segments = visibleSegments([{hour:0,altitude:-2},{hour:1,altitude:2},{hour:2,altitude:-2}]);
 assert.equal(segments[0][0].hour, .5);
 assert.equal(segments[0].at(-1).hour, 1.5);
@@ -89,6 +89,10 @@ for (const [lat,lon,timeZone,monthIndex,day,hours] of [
     const samples = tracks.flat();
     for (let step=0;step<=64;step++) {
       const date = new Date(timeline.startMs + step/64*span);
+      if (target.body) {
+        assert(samples.every(p => Number.isFinite(p.altitude) && p.altitude >= 0 && p.altitude <= 90));
+        break;
+      }
       const geo = geometricAltitude(target,date,lat,lon);
       const point = samples.find(p => p.hour === step/4);
       if (geo < -1) assert(!point);
