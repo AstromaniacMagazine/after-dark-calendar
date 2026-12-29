@@ -264,6 +264,7 @@ try {
     const focus = document.querySelector(".amc-mobile-day-chip.is-rail-focus").getBoundingClientRect();
     return Math.abs((rail.left + rail.width / 2) - (focus.left + focus.width / 2));
   });
+  assert.equal(await page.locator(".amc-mobile-day-chip.is-rail-focus").getAttribute("data-day"), String(today), "Restored rail must focus Today");
   assert(railAlignment < 2, `The focused date is not inside the fixed centre highlight: ${railAlignment}px`);
   assert.match(targetMetrics.touchAction, /pan-x|manipulation/, "Target cards should use native horizontal momentum scrolling");
   const railBox = await page.locator("#amc-mobile-day-rail").boundingBox();

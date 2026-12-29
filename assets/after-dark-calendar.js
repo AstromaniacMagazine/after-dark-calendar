@@ -130,6 +130,7 @@
     mobileRailFrame: null,
     mobileRailTimer: null,
     mobileRailSyncing: false,
+    mobileRailRevision: 0,
     mobileRailIgnoreUntil: 0,
     mobileRailMonthId: "",
     mobileRailFocusKey: "",
@@ -301,6 +302,20 @@
       }
       const forecast = event.target.closest(".amc-night button");
       if (forecast) return forecastAction(forecast);
+      const removeTrack = event.target.closest("[data-remove-track]");
+      if (removeTrack) {
+        const chart = removeTrack.closest(".amc-chart");
+        const index = Number(removeTrack.dataset.removeTrack);
+        const target = state.chartTargets[index];
+        if (!target) return;
+        closePicker?.();
+        toggleTarget(target);
+        if (event.detail === 0) {
+          const remaining = chart.querySelectorAll("[data-remove-track]");
+          (remaining[index] || remaining[0] || chart.querySelector(".amc-choose-targets"))?.focus({ preventScroll:true });
+        }
+        return;
+      }
       const trigger = event.target.closest(".amc-choose-targets");
       if (trigger) openTargetPicker(trigger);
       const cardButton = event.target.closest(".amc-card-chart");
@@ -457,7 +472,7 @@
   function renderMonthHeader() {
     root.querySelectorAll("[data-month-label]").forEach(item => { item.textContent = monthTitle(); });
     const highlightsLabel = root.querySelector("[data-month-highlights]");
-    if (highlightsLabel) highlightsLabel.textContent = `${monthName()}'s Highlights`;
+    if (highlightsLabel) highlightsLabel.textContent = "Highlights";
     const previous = adjacentMonth(-1);
     const next = adjacentMonth(1);
     setMonthButton(els.previousMonth, previous, "Previous");
@@ -490,10 +505,10 @@
   function renderHighlights() {
     els.intel.innerHTML = [...state.highlights].sort((left, right) => highlightDay(left) - highlightDay(right)).map((item, index) => `
       <div class="amc-intel-card">
-        ${highlightThumbnail(item,index)}
+        <span class="amc-intel-plate">${highlightThumbnail(item,index)}${validDay(highlightDay(item)) ? `<small>${String(highlightDay(item)).padStart(2,"0")} ${monthShort[state.month.monthIndex]}</small>` : ""}</span>
         <span class="amc-intel-copy">
           <b>${escapeHtml(item.title)}</b>
-          <span>${escapeHtml(item.text)}</span>
+          <span>${escapeHtml(item.text.replace(/^\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\. /,""))}</span>
         </span>
       </div>
     `).join("");
@@ -587,7 +602,7 @@
             <span class="amc-moon-visual"${mobileCarousel && !mobileReady ? ` data-moon-unrendered="${day}"` : ""}>${mobileCarousel && !mobileReady ? "" : moonGraphic(day, "day")}</span>
             <span class="amc-moon-copy"><b>${escapeHtml(moon.name)}</b><span>${moon.phase}% lit</span></span>
           </span>
-          <span class="amc-dark-line">Astro night: ${durationClock(nightInfo)}</span>
+          <span class="amc-dark-line"><span>Astro night</span> <strong>${durationClock(nightInfo)}</strong></span>
           <span class="amc-tags">${tagsFor(events).map(tag => `<span class="amc-tag ${tag.css}">${tag.label}</span>`).join("")}</span>
           <span class="amc-expanded">${expanded ? expandedDay(day, weekday, moon, events, primary, mobileCarousel) : ""}</span>
         </${element}>
@@ -903,19 +918,25 @@
     });
     if (!active) return;
     if (state.mobileRailTimer) window.clearTimeout(state.mobileRailTimer);
+    // Ignore callbacks for an earlier selection after a rapid swipe or page restore.
+    const revision = ++state.mobileRailRevision;
+    const animate = smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     state.mobileRailSyncing = true;
     state.mobileRailIgnoreUntil = performance.now() + (smooth ? 440 : 160);
     const left = Math.max(0, Math.min(active.offsetLeft + active.offsetWidth / 2 - els.mobileDayRail.clientWidth / 2, els.mobileDayRail.scrollWidth - els.mobileDayRail.clientWidth));
-    els.mobileDayRail.scrollTo({ left, behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    els.mobileDayRail.scrollTo({ left, behavior: animate ? "smooth" : "instant" });
+    if (!animate) updateMobileRailFocus(false);
     window.setTimeout(() => {
+      if (revision !== state.mobileRailRevision) return;
       centreMobileRailChip(active);
       els.mobileDayRail.classList.remove("is-inline-dragging");
       window.requestAnimationFrame(() => {
+        if (revision !== state.mobileRailRevision) return;
         state.mobileRailSyncing = false;
         if (state.mobileRailTimer) window.clearTimeout(state.mobileRailTimer);
         updateMobileRailFocus(false);
       });
-    }, smooth ? 320 : 80);
+    }, animate ? 320 : 80);
   }
 
   function centreMobileRailChip(chip) {
@@ -1257,7 +1278,7 @@
   function embedHorizontalScroller(target) {
     if (!(target instanceof Element)) return null;
     if (target.closest(".amc-bottom-day-nav")) return els.grid;
-    const scroller = target.closest(".amc-mobile-day-rail, .amc-grid, .amc-intel-strip, .amc-legend, .amc-target-list");
+    const scroller = target.closest(".amc-mobile-day-rail, .amc-grid, .amc-intel, .amc-legend, .amc-target-list");
     return scroller && scroller.scrollWidth > scroller.clientWidth + 1 ? scroller : null;
   }
 
@@ -1486,9 +1507,28 @@
     return `<span class="amc-expanded-event ${meta.css}">${isMobileCarousel() ? eventRemove(item) : ""}<small>${escapeHtml(meta.label)}</small><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.copy || "")}</span></span>`;
   }
 
+  // Stroke drawings keep signs independent of the device emoji font.
+  function zodiacMark(glyph) {
+    const signs = {
+      "♈":"M12 21V10C12 0 0 1 4 10M12 10C12 0 24 1 20 10",
+      "♉":"M3 3Q12 14 21 3M12 8a6.5 6.5 0 1 0 .01 0",
+      "♊":"M4 3Q12 6 20 3M4 21Q12 18 20 21M8 4v16m8-16v16",
+      "♋":"M2 11Q5 1 20 6M22 13Q19 23 4 18M6 8a3 3 0 1 0 .01 0M18 10a3 3 0 1 0 .01 0",
+      "♌":"M6 12a4 4 0 1 0 .01 0M10 16C10 12 4 4 13 3C24 2 11 22 18 21Q20 21 21 18",
+      "♍":"M2 5Q5 1 5 7V17M5 7Q10 0 10 7V17M10 7Q15 0 15 7V14Q15 20 21 21M13 21Q22 16 21 9Q20 5 15 12",
+      "♎":"M2 19H22M2 15H8C-1 1 25 1 16 15H22",
+      "♏":"M2 6Q5 1 5 7V17M5 7Q10 0 10 7V17M10 7Q15 0 15 7V16Q15 20 22 17M18 15l4 2-2 4",
+      "♐":"M3 21 20 4M11 4h9v9M4 11l9 9",
+      "♑":"M2 6Q6 0 7 8L9 16Q15-7 15 12Q15 20 20 17C25 12 17 7 14 15Q11 22 6 21",
+      "♒":"M2 10l5-4 3 4 5-4 3 4 4-4M2 18l5-4 3 4 5-4 3 4 4-4",
+      "♓":"M4 3Q13 12 4 21M20 3Q11 12 20 21M4 12H20"
+    };
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${signs[glyph] || "M17 19A9 9 0 0 1 7 4A9 9 0 1 0 17 19"}"/></svg>`;
+  }
+
   function zodiacCard(day) {
     const info = moonZodiacInfo(day);
-    return `<span class="amc-zodiac-card"><em>${info.glyph}</em><span><small>Moon zodiac</small><b>${info.label}</b></span></span>`;
+    return `<span class="amc-zodiac-card"><em>${zodiacMark(info.glyph)}</em><span><small>Moon zodiac</small><b>${info.label}</b></span></span>`;
   }
 
   function renderDetail() {
@@ -1541,11 +1581,11 @@
     const articles = recommendedArticles(day, events.filter(item => item.type !== "personal"), moon);
     return `
       <div class="amc-recommendation-group">
-        <h3>Tonight point your camera to:</h3>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2.62 8.54H14L19.7 18.4M21.38 15.46H10L4.3 5.6M13.7 2.15 8 12M10.3 21.85 16 12"/></svg>Tonight point your camera to</h3>
         <ol class="amc-target-list">${targets.map((target, index) => targetCard(target, index)).join("")}</ol>
       </div>
       <div class="amc-recommendation-group">
-        <h3>Related Articles</h3>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>Related Articles</h3>
         <div class="amc-related-grid">${articles.map(articlePromo).join("")}</div>
       </div>
     `;
@@ -1875,14 +1915,16 @@
   function chartGraphic(timeline, compact) {
     const series = chartSeries(timeline);
     const legend = series.length > 1 || !series[0].segments.length
-      ? `<span class="amc-chart-key">${series.map(line =>
-        `<span><i style="--track:${line.colour}" aria-hidden="true"></i>${escapeHtml(line.name)}${line.segments.length ? "" : " · below horizon"}</span>`
-      ).join("")}</span>` : "";
+      ? `<span class="amc-chart-key">${series.map((line, i) => {
+        const name = escapeHtml(line.name);
+        const remove = i ? `<button type="button" data-remove-track="${i-1}" aria-label="Remove ${name} from chart" title="Remove ${name}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>` : "";
+        return `<span><i style="--track:${line.colour}" aria-hidden="true"></i><span>${name}${line.segments.length ? "" : " · below horizon"}</span>${remove}</span>`;
+      }).join("")}</span>` : "";
     return moonAltitudeSvg(timeline, compact, series) + legend;
   }
 
   function pickerLabel() {
-    return `Targets${state.chartTargets.length ? " " + state.chartTargets.length + "/2" : ""} ▾`;
+    return `Targets${state.chartTargets.length ? " " + state.chartTargets.length + "/2" : ""}`;
   }
 
   function moonChart(skyInfo, nightInfo, compact, day) {
@@ -2123,7 +2165,7 @@
     panel.setAttribute("role", "group");
     panel.setAttribute("aria-label", "Chart targets");
     panel.innerHTML = `<div class="amc-picker-top"><input type="search" aria-label="Find a target"
-      placeholder="Name or ID, e.g. M42" autocomplete="off" autocapitalize="off" spellcheck="false">
+      placeholder="Target name or ID" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button type="button">Done</button></div><div class="amc-picker-options"></div>`;
     chart.querySelector(".amc-chart-head").append(panel);
     trigger.setAttribute("aria-expanded", "true");
@@ -2335,7 +2377,7 @@
       <span class="amc-cloud-title">Hourly cloud cover</span>
       ${cloudGraph(night)}
       <span class="amc-conditions" aria-live="polite">${conditions(night)}</span>
-      <span class="amc-night-foot"><span>Estimates · Peak hourly rain or snow chance and gusts, lowest visibility.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather">↻</button></span>
+      <span class="amc-night-foot"><span>Estimates · Peak hourly rain or snow chance and gusts, lowest visibility.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg></button></span>
     </span>`;
   }
 
@@ -3296,7 +3338,7 @@
       <strong id="amc-editor-title">My Events · ${shortWeatherDate(date)} ${date.slice(0,4)}</strong>
       ${entries}
       <label>Event title<input name="eventTitle" maxlength="80" required autocomplete="off" placeholder="Add an event"></label>
-      <label>Notes (optional)<textarea name="notes" maxlength="240" rows="3"></textarea></label>
+      <label>Notes (optional)<textarea name="notes" maxlength="240" rows="2"></textarea></label>
       <small>Saved only in this browser on this site. Anyone using this browser can see your events. Clearing site data removes them.</small>
       <span role="status"></span>
       <footer><button type="button" hidden data-delete>Delete</button><button type="button" data-cancel>Cancel</button><button type="submit">Save</button></footer>

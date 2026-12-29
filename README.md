@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.3.1 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.3.2 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,10 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.3.2 (29 December 2026)
+
+Major design overhaul across four themes. The new masthead carries the After Dark mark and an Orion star chart. Manrope is served locally under the [SIL Open Font License](assets/Manrope-OFL.txt). Monthly highlights pair images with dates. The chart legend supports direct target removal with a keyboard, mouse or touch. Weather timestamps, target search and personal event entry take up less space.
 
 ### Version 1.3.1 (29 December 2026)
 
