@@ -65,7 +65,7 @@ try{
   const panel = page.locator('.amc-detail .amc-night');
   assert.equal(await panel.locator('[data-period] svg').count(),4);
   assert.equal(await panel.locator('.amc-cloud-plot circle').count(),16);
-  assert.equal(await panel.locator('.amc-reading').count(),7);
+  assert.equal(await panel.locator('.amc-reading').count(),11);
   assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
   assert.equal(await page.locator('.amc-day[data-day="12"]').evaluate(el=>Math.round(el.getBoundingClientRect().height)),120);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

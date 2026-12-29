@@ -34,7 +34,7 @@ for (const [input, expected] of cases) {
   for(const segment of night.segments) assert(bar.includes(api.segmentColour(segment,'observing')),'Calendar and forecast colours diverge');
   if(expected!=='unavailable') {
     assert.equal(night.icons.length,4,'Every available night needs four weather icons');
-    night.segments.forEach((segment,index)=>assert.equal(night.icons[index],api.weatherKind(segment.code,segment.cloud),'Icon must match its four-hour interval'));
+    night.segments.forEach((segment,index)=>assert.equal(night.icons[index],segment.kind,'Icon must match its four-hour interval'));
   }
 }
 const truncated=fixture();
@@ -50,3 +50,9 @@ assert.notEqual(api.summariseWeather(cloudyQuarter)[0].observingKey,'excellent',
 assert.equal(api.zonedDateParts(new Date('2027-03-28T01:30:00Z'),'Europe/London').hour,'02');
 assert.equal(api.zonedDateParts(new Date('2027-10-31T01:30:00Z'),'Europe/London').hour,'01');
 console.log('Forecast regression passed: five levels, four interval icons, cloud/rain/fog/wind, null/truncated data, shared colours, weekday dates and UK DST.');
+
+for(const [input,kind,rating] of [[{wind_speed_10m:48},'wind','poor'],[{visibility:800},'fog','poor'],[{cloud_cover:60},'cloudy','poor'],[{precipitation_probability:65},'risk','poor'],[{cloud_cover:37},'cloudOneStar','average'],[{},'stars','excellent']]){
+ const slot=api.summariseWeather(fixture(input))[0].segments[0];
+ assert.equal(slot.kind,kind);
+ assert.equal(api.observingRating(slot.observingScore).key,rating);
+}

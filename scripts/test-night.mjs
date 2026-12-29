@@ -52,6 +52,18 @@ try {
       assert(Math.max(...sizes[0])-Math.min(...sizes[0])<1.1);
       assert(Math.abs(sizes[1]-sizes[2])<1.1);
     }
+    for(let i=0;i<4;i++){
+      const plot=night.locator(".amc-cloud-plot svg");
+      const rect=await plot.boundingBox();
+      await plot.click({position:{x:rect.width*(i+.5)/4,y:24}});
+      assert.equal(await night.locator('[data-period][aria-pressed="true"]').getAttribute("data-period"),String(i));
+      assert.equal(await night.locator('.amc-period-band').getAttribute("x"),String(i*80));
+    }
+    await click(night.locator('[data-period="0"]'));
+    const refresh=page.waitForResponse(r=>r.url().includes('api.open-meteo.com/v1/forecast'));
+    await click(night.locator("[data-refresh]"));
+    await refresh;
+    await page.waitForTimeout(300);
     const cloud=night.locator(".amc-reading").nth(1).locator("b");
     assert.equal(await cloud.innerText(),"70%");
     await click(night.locator('[data-period="2"]'));

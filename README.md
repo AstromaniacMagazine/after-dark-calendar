@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.3 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.3.1 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,10 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.3.1 (29 December 2026)
+
+Use either the cloud graph or the four time buttons to select a period. The weather panel shows average cloud, temperature, humidity, dew point and wind, peak hourly precipitation probability and gusts, and minimum visibility. A clear forecast can still have poor observing conditions due to wind, fog or precipitation risk. Refresh updates all seven nights. My Events now supports direct edit and removal. Target search includes HYG star IDs and on-demand extended nebula identifiers. See [catalogue notes](data/OPENGNC.md).
 
 ### Version 1.3 (28 December 2026)
 

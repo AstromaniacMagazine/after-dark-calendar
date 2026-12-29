@@ -69,10 +69,10 @@ body.amc-standalone-body {
   --ok: #d69a1f;
   --bad: #d94a45;
   --warning: #b95f1b;
-  --observing-poor: #cf3f45;
+  --observing-poor: #bb303d;
   --observing-amber: #c77a12;
-  --observing-fair: #8ca92f;
-  --observing-excellent: #174a72;
+  --observing-fair: #207446;
+  --observing-excellent: #102953;
   --grid-gap: 8px;
   --radius-shell: 30px;
   --radius-panel: 14px;
@@ -3373,8 +3373,8 @@ body.amc-standalone-body {
 
 /* Beta0.9.7: shared forecast palette and unmistakable desktop expansion. */
 .amc-sky-calendar {
-  --observing-average: #c77a12;
-  --observing-good: #247b65;
+  --observing-average: #f1af39;
+  --observing-good: #1768bc;
   --observing-unavailable: #92979f;
 }
 @media (min-width: 761px) {
@@ -3805,4 +3805,39 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 @media (prefers-reduced-motion:no-preference) {
   .amc-periods button { transition:background .16s, border-color .16s; }
   .amc-period-band { transition:x .2s ease-out; }
+}
+
+.amc-night-tools,.amc-edit-row { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+.amc-night-tools strong { font-size:clamp(12px,4.6cqi,16px); line-height:1.2; }
+.amc-sky-calendar .amc-night .amc-units { padding:2px; display:flex; border-radius:18px; }
+.amc-units span { padding:6px; border-radius:15px; color:var(--muted); }
+.amc-units[aria-pressed=false] span:first-child,.amc-units[aria-pressed=true] span:last-child { background:var(--accent); color:var(--panel); }
+.amc-sky-calendar .amc-weather button[data-return] { font:inherit; font-size:11px; font-weight:700; padding:5px; border:1px solid var(--accent); border-radius:8px; color:var(--panel); background:var(--accent); cursor:pointer; }
+.amc-sky-calendar .amc-night { padding-inline:6px; }
+.amc-night-foot > span:first-child { display:block; margin-bottom:2px; }
+.amc-sky-calendar .amc-weather [data-refresh] { margin-left:5px; min-width:32px; font-size:17px; vertical-align:middle; cursor:pointer; }
+.amc-cloud-plot { margin-inline:23px 4px; }
+.amc-cloud-plot svg { height:84px; cursor:pointer; }
+.amc-cloud-plot span:first-child { top:-21px; line-height:42px; right:calc(100% + 2px); font-size:9px; }
+.amc-cloud-plot span:last-child { transform:translateX(-86%); }
+.amc-reading:first-child { background:var(--rating); color:white; }
+.amc-reading:first-child :is(small,svg,b) { color:inherit; }
+.amc-reading:first-child[style*="average"] { color:#241605; }
+.amc-sky-calendar dialog.amc-event-editor { border-radius:var(--radius-panel); }
+.amc-edit-row { border-bottom:1px solid var(--line); padding-bottom:5px; }
+.amc-edit-row span { flex:1; text-align:left; overflow-wrap:anywhere; }
+.amc-edit-row svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; vertical-align:middle; }
+.amc-sky-calendar .amc-edit-row button { min-width:36px; }
+.amc-sky-calendar :is(.amc-event,.amc-expanded-event).personal { position:relative; padding-right:36px; }
+.amc-sky-calendar button[data-erase] { position:absolute; right:1px; top:1px; width:32px; height:32px; padding:0; background:none; color:var(--personal); font:inherit; font-size:20px; border:0; cursor:pointer; }
+.amc-sky-calendar .amc-article-promo img { align-self:stretch; height:100%; min-height:74px; min-width:0; width:100%; aspect-ratio:auto; object-fit:cover; }
+.amc-article-promo { padding-block:3px; }
+.amc-target-facts { grid-auto-rows:1fr; }
+.amc-target-facts span { align-content:center; overflow-wrap:anywhere; padding:5px; min-height:46px; }
+.amc-target-facts :is(strong,em) { white-space:normal; line-height:1.16; min-width:0; }
+@supports (grid-template-rows:subgrid) {
+  .amc-target-list { grid-auto-rows:auto; }
+  .amc-target-list .amc-target-card { grid-row:span 2; grid-template-rows:subgrid; }
+  .amc-target-facts { align-self:stretch; }
+  .amc-mobile-recommendations .amc-target-list .amc-target-card { grid-template-rows:1fr auto; }
 }
