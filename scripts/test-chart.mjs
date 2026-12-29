@@ -41,7 +41,7 @@ try {
     const choose = async element => touch ? element.tap() : element.click();
     const select = async name => choose(options.locator("button").filter({ hasText: name }).first());
     await chart.locator("svg").waitFor();
-    assert.equal(await root.getAttribute("data-version"), "1.3.1");
+    assert.equal(await root.getAttribute("data-version"), "1.3.2");
     assert.equal(await page.locator(".amc-christmas").getAttribute("data-day"), "25");
     assert.equal(await page.locator(".amc-new-year").count(), 0);
     assert.equal(await chart.locator("h3").innerText().then(s => s.toLowerCase()), "moon & target altitude");
@@ -78,8 +78,16 @@ try {
     assert.equal(await chart.locator('path[d*="NaN"]').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     if (output && width !== 768) await chart.screenshot({path: path.join(output, engine + width + ".png")});
+    const remove = chart.locator("[data-remove-track]");
+    assert.equal(await remove.count(), 2);
+    if (touch) await choose(remove.first());
+    else {
+      await remove.first().press("Enter");
+      assert.equal(await remove.first().evaluate(el => document.activeElement === el), true);
+    }
+    assert.equal(await remove.count(), 1);
+    assert.equal((await tracks())["Andromeda Galaxy (M31)"], "#f68b21");
     await choose(button);
-    await select("Orion Nebula");
     await search.fill("omega centauri");
     await select("Omega Centauri");
     await choose(picker.getByText("Done"));
@@ -101,7 +109,9 @@ try {
     const add = cards.locator("button:enabled").first();
     await choose(add);
     assert.equal(await cards.locator("button[aria-label^=Remove]").count(), 1);
-    await choose(cards.locator("button[aria-label^=Remove]"));
+    await choose(remove.first());
+    assert.equal(await remove.count(),0);
+    assert.equal(await cards.locator("button[aria-label^=Remove]").count(),0);
     await choose(next);
     await page.waitForSelector('[data-month="2027-02"]');
     if (width > 1320) {

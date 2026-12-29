@@ -6,7 +6,7 @@
   if (!script || !host || host.dataset.amcLoaded === "true") return;
 
   const base = new URL("../", script.src).href;
-  const build = "1.3.1-20261228b";
+  const build = "1.3.2-20261229a";
   host.dataset.amcLoaded = "true";
   host.classList.add("amc-inline-host");
   host.style.opacity = "0";
@@ -59,17 +59,27 @@
   }
 
   host.innerHTML = `
-    <section class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.1" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
+    <section class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.2" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
       <div class="amc-print-brand" aria-hidden="true">
-        <img class="amc-print-logo" src="${base}assets/astromaniac-logo.webp" alt="">
+        <img class="amc-print-logo" src="${base}assets/after-dark-logo.png" alt="">
         <div><strong>After Dark Calendar</strong><span>by Astromaniac Magazine</span></div>
         <em data-month-label>Loading month…</em>
       </div>
 
       <header class="amc-top">
+        <svg class="amc-orion" aria-hidden="true" viewBox="0 0 200 112" fill="none" stroke="currentColor">
+          <g stroke-width=".65" opacity=".45">
+            <path d="M-10 107Q68 65 215 22M3 124Q75 75 215 30M16 138Q96 80 215 38M44-12Q105 49 120 140M83-12Q137 53 149 135"/>
+            <circle cx="100" cy="55" r="68"/><circle cx="100" cy="55" r="62" stroke-dasharray="1 4"/>
+          </g>
+          <path d="M67 22 98 12 128 30 108 53 99 57 90 61 67 22M90 61 81 95 133 89 108 53M99 57 104 74" opacity=".64"/>
+          <g fill="currentColor" stroke="none">
+            <circle cx="67" cy="22" r="3.2"/><circle cx="98" cy="12" r="1.6"/><circle cx="128" cy="30" r="2.5"/><circle cx="108" cy="53" r="2"/><circle cx="99" cy="57" r="2.3"/><circle cx="90" cy="61" r="2.1"/><circle cx="81" cy="95" r="2.3"/><circle cx="133" cy="89" r="3.6"/><circle cx="104" cy="74" r="1.8"/>
+          </g>
+        </svg>
         <div class="amc-brand-lockup">
-          <img class="amc-brand-logo" src="${base}assets/astromaniac-logo.webp" alt="" width="56" height="56" loading="eager" decoding="async">
-          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.1">1.3.1</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
+          <img class="amc-brand-logo" src="${base}assets/after-dark-logo.png" alt="" width="56" height="56" loading="eager" decoding="async">
+          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.2">1.3.2</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
         </div>
 
         <div class="amc-month-strip">
@@ -88,7 +98,7 @@
           </div>
           <button class="amc-button secondary amc-icon-button" type="button" id="amc-theme-toggle" aria-label="Switch calendar theme" title="Switch calendar theme"></button>
           <form class="amc-manual-location" id="amc-manual-location" aria-label="Set calendar location manually">
-            <input class="amc-location-input" id="amc-location-input" type="search" autocomplete="off" inputmode="search" placeholder="Enter your city or Lat/Lon" aria-controls="amc-location-results" aria-expanded="false">
+            <input class="amc-location-input" id="amc-location-input" type="search" autocomplete="off" inputmode="search" placeholder="City or lat/lon" aria-label="Enter your city or latitude and longitude" aria-controls="amc-location-results" aria-expanded="false">
             <button class="amc-button secondary" type="submit">Set</button>
             <div class="amc-location-results" id="amc-location-results" role="listbox" hidden></div>
           </form>
@@ -97,7 +107,7 @@
       </header>
 
       <section class="amc-intel-strip" aria-label="Monthly highlights">
-        <div class="amc-intel-heading"><span>This month</span><b data-month-highlights>July's Highlights</b></div>
+        <div class="amc-intel-heading"><span>This month</span><b data-month-highlights>Highlights</b><svg aria-hidden="true" viewBox="0 0 104 15" fill="currentColor"><circle cx="7" cy="7.5" r="6" fill="none" stroke="currentColor"/><path d="M28 1.5a6 6 0 0 1 0 12a8 8 0 0 0 0-12M50 1.5a6 6 0 0 1 0 12ZM74 1.5a6 6 0 0 1 0 12a4 6 0 0 1 0-12"/><circle cx="97" cy="7.5" r="6"/></svg></div>
         <div class="amc-intel" id="amc-intel"></div>
       </section>
 
@@ -124,11 +134,11 @@
           <summary><span>Sources and logs</span><span class="amc-summary-actions"><a class="amc-manual-link" href="https://www.astromaniacmagazine.com/articles/after-dark-calendar-an-all-in-one-astrophotography-planner" target="_blank" rel="noopener noreferrer">User manual</a><a class="amc-feedback-link" href="https://www.astromaniacmagazine.com/contact" target="_blank" rel="noopener noreferrer">Suggestions or feedback?</a></span></summary>
           <ul class="amc-source-list" id="amc-source-list"></ul>
           <div class="amc-version-panel">
-            <h3>Current version: 1.3.1</h3>
+            <h3>Current version: 1.3.2</h3>
             <ul class="amc-version-list">
+              <li><b>1.3.2:</b> Major design overhaul with a new logo, clearer calendar and forecast layouts, compact forms and direct target removal.</li>
               <li><b>1.3.1:</b> Explore hourly clouds in both directions, refresh conditions and manage personal events.</li>
-              <li><b>1.3:</b> Explore hourly clouds, switch °C and °F, save personal events and plot more targets.</li>
-              <li><b>1.2.1:</b> Search over 12,900 objects by name or catalogue ID and plot suggestions directly from Tonight’s cards.</li>
+              <li><b>1.3:</b> Added the date-linked weather chart, personal events and expanded target search.</li>
             </ul>
             <section class="amc-privacy" aria-labelledby="amc-privacy-title">
               <h3 id="amc-privacy-title">Location and privacy</h3>

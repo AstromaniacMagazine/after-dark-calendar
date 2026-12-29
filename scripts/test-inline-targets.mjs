@@ -8,7 +8,7 @@ const base=process.argv[3]||"http://127.0.0.1:4186/";
 const server=http.createServer((req,res)=>{res.setHeader("Content-Type","text/html; charset=utf-8");res.end(`<!doctype html>
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <div style="height:400px"></div><div id="adc-inline-calendar"></div>
-      <script src="${base}assets/squarespace-inline.js?v=1.3.1-20261228b"></script>`);});
+      <script src="${base}assets/squarespace-inline.js?v=1.3.2-20261229a"></script>`);});
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 const wrapper="http://127.0.0.1:"+server.address().port+"/";
 try {
@@ -20,7 +20,7 @@ try {
     page.on("requestfailed", r => { if(r.url().includes("127.0.0.1") && r.resourceType() !== "image") console.log(r.url(),r.failure()); });
     page.on("pageerror",e=>errors.push(e.message));
     // Simulate GitHub Pages' public CORS header on the local static server only.
-    if(!process.argv[3]) await page.route("**/data/openngc.json*", async r=>{
+    if(!process.argv[3]) await page.route(/\/(?:data\/(?:openngc|named)\.json|assets\/manrope-latin\.woff2)/, async r=>{
       const response=await r.fetch();
       await r.fulfill({response,headers:{...response.headers(),"access-control-allow-origin":"*"}});
     });
