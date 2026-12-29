@@ -6,11 +6,17 @@
   if (!script || !host || host.dataset.amcLoaded === "true") return;
 
   const base = new URL("../", script.src).href;
-  const build = "1.3.2-20261229a";
+  const build = "1.3.3-20261229b";
   host.dataset.amcLoaded = "true";
   host.classList.add("amc-inline-host");
-  host.style.opacity = "0";
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) host.style.transition = "opacity .28s ease";
+  host.style.position = "relative";
+  const font = document.createElement("link");
+  font.rel = "preload";
+  font.as = "font";
+  font.type = "font/woff2";
+  font.crossOrigin = "anonymous";
+  font.href = base + "assets/manrope-latin.woff2";
+  document.head.appendChild(font);
   let calendarReady = false;
   let stylesheetReady = Boolean(document.querySelector("link[data-amc-calendar-styles]"));
   function showFallback() {
@@ -21,7 +27,8 @@
   const reveal = () => {
     if (!calendarReady || !stylesheetReady) return;
     window.clearTimeout(timeout);
-    host.style.opacity = "1";
+    host.querySelector(".amc-start-mark")?.remove();
+    host.querySelector(".amc-sky-calendar")?.style.removeProperty("visibility");
   };
   host.addEventListener("amc:ready", () => { calendarReady = true; reveal(); }, { once: true });
 
@@ -37,6 +44,13 @@
       url: "https://www.astromaniacmagazine.com/after-dark-calendar",
       applicationCategory: "AstronomyApplication",
       operatingSystem: "Any",
+      "image": "https://astromaniacmagazine.github.io/after-dark-calendar/assets/after-dark-logo.png",
+      "mainEntityOfPage": "https://www.astromaniacmagazine.com/after-dark-calendar",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "GBP"
+      },
       softwareVersion: build.split("-")[0],
       isAccessibleForFree: true,
       inLanguage: "en-GB",
@@ -59,7 +73,10 @@
   }
 
   host.innerHTML = `
-    <section class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.2" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
+    <div class="amc-start-mark" role="status" style="position:absolute;inset:0 0 auto;height:min(55vh,420px);display:grid;place-items:center">
+      <img src="${base}assets/after-dark-logo.png" alt="Loading After Dark Calendar" width="80" height="80" fetchpriority="high" style="width:80px;height:80px">
+    </div>
+    <section style="visibility:hidden" class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.3" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
       <div class="amc-print-brand" aria-hidden="true">
         <img class="amc-print-logo" src="${base}assets/after-dark-logo.png" alt="">
         <div><strong>After Dark Calendar</strong><span>by Astromaniac Magazine</span></div>
@@ -67,19 +84,9 @@
       </div>
 
       <header class="amc-top">
-        <svg class="amc-orion" aria-hidden="true" viewBox="0 0 200 112" fill="none" stroke="currentColor">
-          <g stroke-width=".65" opacity=".45">
-            <path d="M-10 107Q68 65 215 22M3 124Q75 75 215 30M16 138Q96 80 215 38M44-12Q105 49 120 140M83-12Q137 53 149 135"/>
-            <circle cx="100" cy="55" r="68"/><circle cx="100" cy="55" r="62" stroke-dasharray="1 4"/>
-          </g>
-          <path d="M67 22 98 12 128 30 108 53 99 57 90 61 67 22M90 61 81 95 133 89 108 53M99 57 104 74" opacity=".64"/>
-          <g fill="currentColor" stroke="none">
-            <circle cx="67" cy="22" r="3.2"/><circle cx="98" cy="12" r="1.6"/><circle cx="128" cy="30" r="2.5"/><circle cx="108" cy="53" r="2"/><circle cx="99" cy="57" r="2.3"/><circle cx="90" cy="61" r="2.1"/><circle cx="81" cy="95" r="2.3"/><circle cx="133" cy="89" r="3.6"/><circle cx="104" cy="74" r="1.8"/>
-          </g>
-        </svg>
         <div class="amc-brand-lockup">
           <img class="amc-brand-logo" src="${base}assets/after-dark-logo.png" alt="" width="56" height="56" loading="eager" decoding="async">
-          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.2">1.3.2</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
+          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.3">1.3.3</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
         </div>
 
         <div class="amc-month-strip">
@@ -134,11 +141,11 @@
           <summary><span>Sources and logs</span><span class="amc-summary-actions"><a class="amc-manual-link" href="https://www.astromaniacmagazine.com/articles/after-dark-calendar-an-all-in-one-astrophotography-planner" target="_blank" rel="noopener noreferrer">User manual</a><a class="amc-feedback-link" href="https://www.astromaniacmagazine.com/contact" target="_blank" rel="noopener noreferrer">Suggestions or feedback?</a></span></summary>
           <ul class="amc-source-list" id="amc-source-list"></ul>
           <div class="amc-version-panel">
-            <h3>Current version: 1.3.2</h3>
+            <h3>Current version: 1.3.3</h3>
             <ul class="amc-version-list">
+              <li><b>1.3.3:</b> Larger Moon and night timings, clearer target details, bottom-aligned events and a simpler introduction.</li>
               <li><b>1.3.2:</b> Major design overhaul with a new logo, clearer calendar and forecast layouts, compact forms and direct target removal.</li>
               <li><b>1.3.1:</b> Explore hourly clouds in both directions, refresh conditions and manage personal events.</li>
-              <li><b>1.3:</b> Added the date-linked weather chart, personal events and expanded target search.</li>
             </ul>
             <section class="amc-privacy" aria-labelledby="amc-privacy-title">
               <h3 id="amc-privacy-title">Location and privacy</h3>

@@ -3493,7 +3493,6 @@ body.amc-standalone-body {
 body.amc-standalone-body:has(.amc-sky-calendar[data-theme="dark"]) { --page-bg: #2A2829; }
 body.amc-standalone-body:has(.amc-sky-calendar[data-theme="red"]) { --page-bg: #080202; }
 body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: #061719; }
-.amc-inline-host { transition: background-color .24s ease; }
 .amc-inline-host[data-theme="dark"] { background-color: #211F20; }
 .amc-inline-host[data-theme="red"] { background-color: #120606; }
 .amc-inline-host[data-theme="teal"] { background-color: #0A2022; }
@@ -3876,17 +3875,6 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   border-radius:6px 6px 0 0;
   margin-bottom:0;
 }
-.amc-orion {
-  position:absolute;
-  height:100%;
-  width:15%;
-  left:32%;
-  top:0;
-  color:var(--starlight);
-  opacity:.68;
-  transform:translateX(-50%);
-  pointer-events:none;
-}
 .amc-brand-lockup { position:relative; gap:12px; }
 .amc-brand-logo { border-radius:0; object-fit:contain; }
 .amc-title { text-transform:none; font-weight:730; letter-spacing:-.045em; line-height:1.1; }
@@ -3912,7 +3900,6 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 .amc-top .amc-location-status { border-color:transparent; }
 .amc-month-label { letter-spacing:-.03em; font-weight:680; }
 .amc-top .amc-month-button { border-color:transparent; background:none; }
-@container (max-width:1150px) { .amc-orion { display:none; } }
 @media (min-width:1051px) {
   .amc-month-strip { margin:0; display:flex; flex-direction:column-reverse; gap:4px; }
   .amc-month-nav { grid-template-columns:32px auto 32px; gap:12px; }
@@ -4258,4 +4245,69 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   .amc-day .amc-expanded { padding-inline:9px; }
   .amc-sky-calendar .amc-recommendation-group { padding:9px 5px; }
   .amc-target-card + .amc-target-card { border-left:1px solid var(--line); padding-left:12px; }
+}
+
+/* 1.3.3 | Reading sizes and a common baseline for each night's events */
+.amc-brand-logo { transform:scale(1.2); transform-origin:center; }
+.amc-brand-lockup { column-gap:16px; }
+.amc-sky-calendar .amc-legend span::before,
+.amc-tags .amc-tag::before { width:8px; height:8px; border-radius:50%; }
+@media screen and (min-width:601px) {
+  .amc-grid .amc-day:not([aria-expanded=true]) {
+    grid-template-rows:auto auto auto minmax(0,1fr);
+    padding-bottom:5px;
+    container-type:inline-size;
+  }
+  .amc-day .amc-tags {
+    align-self:end;
+    min-height:0;
+    flex-wrap:nowrap;
+    gap:6px;
+    align-items:center;
+  }
+  .amc-sky-calendar .amc-tags .amc-tag {
+    font-size:clamp(9px,7.8cqi,11px);
+    gap:3px;
+    line-height:1.15;
+    padding:1px 0;
+  }
+  .amc-moon-copy b { font-size:clamp(12px,10cqi,14px); letter-spacing:-.015em; }
+  .amc-day .amc-dark-line { font-size:clamp(12px,9.6cqi,13.5px); }
+  .amc-dark-line strong { font-weight:740; }
+  .amc-day .amc-dark-line { gap:3px; letter-spacing:-.02em; }
+  .amc-day .amc-expanded :is(.amc-expanded-night,.amc-expanded-stat) { font-size:13px; }
+  @container (max-width:129px) {
+    .amc-moon-line { grid-template-columns:34px minmax(0,1fr); gap:4px; }
+    .amc-moon-line .amc-moon-visual { width:34px; height:34px; }
+    .amc-tags .amc-tag::before { width:6px; height:6px; }
+  }
+}
+.amc-target-card { text-align:left; }
+.amc-target-copy { gap:5px; align-content:start; }
+.amc-target-name { font-size:14px; line-height:1.2; font-weight:720; letter-spacing:-.015em; }
+.amc-target-type { font-size:11px; color:var(--readable-link); line-height:1.25; letter-spacing:.015em; text-transform:none; }
+.amc-target-facts span { padding:6px; gap:3px; align-content:start; }
+.amc-target-facts em { font-size:11px; text-transform:none; font-weight:600; }
+.amc-target-facts strong { font-size:13px; font-weight:720; }
+.amc-sky-calendar .amc-card-chart { font-size:12px; }
+@media (min-width:1051px) {
+  .amc-target-list .amc-target-card { grid-template-columns:minmax(0,36%) minmax(0,1fr); }
+  .amc-target-card img { width:100%; height:auto; aspect-ratio:1; }
+}
+@media (max-width:600px) {
+  .amc-brand-lockup { column-gap:12px; }
+  .amc-day .amc-expanded :is(.amc-expanded-night,.amc-expanded-stat) { font-size:14px; line-height:1.3; }
+  .amc-target-name { font-size:15px; }
+  .amc-target-facts em,.amc-target-type { font-size:12px; }
+  .amc-target-facts strong { font-size:14px; }
+}
+@media screen and (scripting:enabled) {
+  .amc-preview-shell .amc-sky-calendar:not([data-ready=true]) > * { visibility:hidden; }
+  .amc-preview-shell .amc-sky-calendar:not([data-ready=true])::before {
+    content:"";
+    position:absolute;
+    inset:0 0 auto;
+    height:min(55vh,420px);
+    background:center / 80px auto no-repeat url("after-dark-logo.png");
+  }
 }

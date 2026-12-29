@@ -41,7 +41,7 @@ try {
     const choose = async element => touch ? element.tap() : element.click();
     const select = async name => choose(options.locator("button").filter({ hasText: name }).first());
     await chart.locator("svg").waitFor();
-    assert.equal(await root.getAttribute("data-version"), "1.3.2");
+    assert.equal(await root.getAttribute("data-version"), "1.3.3");
     assert.equal(await page.locator(".amc-christmas").getAttribute("data-day"), "25");
     assert.equal(await page.locator(".amc-new-year").count(), 0);
     assert.equal(await chart.locator("h3").innerText().then(s => s.toLowerCase()), "moon & target altitude");
