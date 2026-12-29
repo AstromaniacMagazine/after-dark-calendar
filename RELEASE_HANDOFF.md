@@ -19,3 +19,8 @@ The release branch codex/version-1-3 started at 83692b8. Commit fa69abaa819ddc7a
 - The existing Squarespace key 1.2.1-20261216b and optional new key 1.3-20261228a returned the same 1.3 loader. Published JS, CSS, February and a PGC group matched local files after normalising line endings and UTF-8 BOM.
 
 No outstanding 1.3 release steps. No Squarespace edit required. For optional cache invalidation, change only the loader query value to 1.3-20261228a. The mobile project, prototype workflow, NINA and posters are unrelated and were left untouched.
+
+## 1.3.1 · 29 December 2026
+Branch codex/version-1-3-1 from d22ba6a. Added forecast refresh, synced graph and windows, prominent Today return, header units, 11 readings and risk-aware icons and colours. Added My Events removal and editing controls, aligned target facts, larger article images, 118,014 HYG stars and optional remote Stellarium identifier lookups.
+Validated 610 days, forecast ratings, 5,474 altitude comparisons, Today, gestures, Chrome and Firefox year-boundary interaction, four theme captures. Local real-weather checks on 1440 and 390 px passed Today return, both delete controls, equal fact boxes and Sirius, HD 209458, Sh2-129, vdB 152, LDN 1235 lookups.
+Pending GitHub checks, merge, Pages and magazine verification. No app, workflow or poster changes. Keep the existing embed container. New key 1.3.1-20261228b.

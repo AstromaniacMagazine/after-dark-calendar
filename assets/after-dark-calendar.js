@@ -262,8 +262,43 @@
     els.manualInput.addEventListener("click", showLocationHistory);
     els.manualInput.addEventListener("keydown", handleLocationKeys);
     root.addEventListener("click", event => {
+      const erase = event.target.closest("[data-erase]");
+      if (erase) {
+        const index = Number(erase.dataset.erase);
+        const item = personalEvents[index];
+        if (!item || !window.confirm(`Delete “${item.title}”?`)) return;
+        const saved = readPersonalEvents();
+        if (saved[index]?.date !== item.date || saved[index]?.title !== item.title || saved[index]?.copy !== item.copy) {
+          window.alert("This entry has changed. Reopen My Events to check it.");
+          return;
+        }
+        saved.splice(index,1);
+        if (!safeStorageSet(personalKey,JSON.stringify(saved))) return window.alert("Unable to delete. Check browser storage settings.");
+        if (!saved.length) safeStorageRemove(personalKey);
+        personalEvents = saved;
+        renderCalendar();
+        renderDetail();
+        lockCalendarRow();
+        scheduleEmbedResize();
+        return;
+      }
       const personal = event.target.closest("[data-event-day]");
       if (personal) return manageEvents(Number(personal.dataset.eventDay));
+      if (event.target.closest("[data-return]")) return Promise.resolve(goToToday()).then(() => {
+        if (!isMobileCarousel() && currentCalendarDay() && !state.expandedDay) selectDay(currentCalendarDay());
+      });
+      if (event.target.closest("[data-refresh]")) {
+        if (state.refreshing) return;
+        state.refreshing = true;
+        root.querySelectorAll("[data-refresh]").forEach(el => { el.disabled = true; el.textContent = "…"; });
+        return updateWeather(true).finally(() => { state.refreshing = false; });
+      }
+      const plot = event.target.closest(".amc-cloud-plot svg");
+      if (plot) {
+        const rect = plot.getBoundingClientRect();
+        const index = clamp(Math.floor(4 * (event.clientX - rect.left) / rect.width),0,3);
+        return forecastAction(plot.closest(".amc-night").querySelectorAll("[data-period]")[index]);
+      }
       const forecast = event.target.closest(".amc-night button");
       if (forecast) return forecastAction(forecast);
       const trigger = event.target.closest(".amc-choose-targets");
@@ -565,7 +600,7 @@
     els.grid.querySelectorAll(".amc-day").forEach(card => {
       card.addEventListener("click", event => {
         if (mobileCarousel) {
-          if (event.target.closest("a, button, input, .amc-target-picker")) return;
+          if (event.target.closest("a, button, input, .amc-target-picker, .amc-cloud-plot")) return;
           const day = Number(card.dataset.day);
           beginMobileNavigation(day, true);
           return;
@@ -1442,9 +1477,13 @@
     return `<span class="amc-mini amc-event-mini ${meta.css}">${iconSvg("event")}<span><small>Event</small><b>${escapeHtml(primary.title)}</b></span></span>`;
   }
 
+  function eventRemove(item) {
+    return item.type === "personal" ? `<button type="button" data-erase="${personalEvents.indexOf(item)}" aria-label="Delete ${escapeHtml(item.title)}">×</button>` : "";
+  }
+
   function expandedEventItem(item) {
     const meta = eventMeta(item);
-    return `<span class="amc-expanded-event ${meta.css}"><small>${escapeHtml(meta.label)}</small><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.copy || "")}</span></span>`;
+    return `<span class="amc-expanded-event ${meta.css}">${isMobileCarousel() ? eventRemove(item) : ""}<small>${escapeHtml(meta.label)}</small><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.copy || "")}</span></span>`;
   }
 
   function zodiacCard(day) {
@@ -1477,7 +1516,7 @@
 
   function eventItem(item) {
     const meta = eventMeta(item);
-    return `<li class="amc-event ${meta.css}">
+    return `<li class="amc-event ${meta.css}">${eventRemove(item)}
       <small>${escapeHtml(meta.label)}</small>
       <h4>${escapeHtml(item.title)}</h4>
       <p>${escapeHtml(item.copy || "")}</p>
@@ -1932,6 +1971,9 @@
         return response.json();
       }).then(rows => {
         targetIndex = catalogueIndex(rows);
+        return fetch(new URL("data/named.json?v="+assetVersion,assetBase || document.baseURI), {credentials:"omit"}).then(r=>r.json()).then(stars=>{
+          for(const [name,ra,dec,,type,,ids] of stars) targetIndex.push(indexTarget({name,ra,dec,type},ids.split(",")));
+        }).catch(()=>{});
       }).catch(error => {
         indexRequest = null;
         throw error;
@@ -1943,26 +1985,76 @@
   const loadedGroups = new Map();
   function targetGroupKey(query) {
     const key = normaliseTarget(query);
+    if (/^(flyingbat|tulip|caveneb|lionneb|spaghetti|dolphinhead|ghostneb|wolfscave|snakeneb)/.test(key)) return "extended";
+    if (/^(hd|hip|hr)\d/.test(key)) return "stars";
+    if (/^(sh2|vdb|rcw|ldn|lbn|b|mel|dwb|ced|arp|hcg|tr|ru|st|aco|png|snrg)\d/.test(key)) return "extended";
     if (/^pgc\d{2}/.test(key)) return "pgc-" + key.slice(3,5);
     if (/^(ugc|eso|col|pk|pal|ter|c\d)/.test(key)) return "other";
     return "";
   }
 
+  const pendingGroups = new Map();
   function loadGroup(group) {
-    const url = new URL(`data/dso/${group}.json`, assetBase || document.baseURI);
+    if (!pendingGroups.has(group)) pendingGroups.set(group, fetchGroup(group).finally(() => pendingGroups.delete(group)));
+    return pendingGroups.get(group);
+  }
+
+  // Resolve less common nebula and cluster identifiers from a pinned public catalogue.
+  // Fetch the same file for every query. Never transmit a target or location.
+  async function extendedEntries() {
+    const url = "https://raw.githubusercontent.com/Stellarium/stellarium/9ca023a97f344975e1faa96f91b20a4c18a7c02b/nebulae/default/catalog.txt";
+    const response = await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"});
+    if (!response.ok) throw Error("Extended catalogue unavailable");
+    const text = await response.text();
+    if (!text.includes("# Version 3.23 standard")) throw Error("Unknown catalogue format");
+    const cols = {20:"B",21:"Sh2-",22:"vdB",23:"RCW",24:"LDN",25:"LBN",27:"Mel",30:"Ced",31:"Arp",34:"PN G",35:"SNR G",36:"ACO",37:"HCG",40:"DWB",41:"Tr",42:"St",43:"Ru"};
+    const fields = Object.entries(cols);
+    const entries = [];
+    const names = {"Sh2-129":"Flying Bat Nebula","Sh2-101":"Tulip Nebula","Sh2-155":"Cave Nebula","Sh2-132":"Lion Nebula","Sh2-240":"Spaghetti Nebula","Sh2-308":"Dolphin Head Nebula","Sh2-136":"Ghost Nebula","vdB152":"Wolf’s Cave","B72":"Snake Nebula"};
+    let start=0;
+    for (let i=1; start < text.length; i++) {
+      if (i%4000===0) await new Promise(resolve=>setTimeout(resolve,0));
+      const end=text.indexOf("\n",start);
+      const line=text.slice(start,end<0?text.length:end);
+      start=end<0?text.length:end+1;
+      if (!/^\d/.test(line)) continue;
+      const f=line.split("\t");
+      const codes=[];
+      for(const [col,prefix] of fields) {
+        const value=f[col]?.trim();
+        if (value && value!=="0") codes.push(prefix+value);
+      }
+      if(!codes.length) continue;
+      const ra=Number(f[1])/15, dec=Number(f[2]);
+      if(!(ra>=0 && ra<24 && Math.abs(dec)<=90)) continue;
+      const label=codes.map(code=>names[code]).find(Boolean);
+      const target={name:(label ? label+" · " : "") + codes.join(" · "),ra,dec,type:f[5]};
+      entries.push(indexTarget(target,codes));
+    }
+    if(!entries.length) throw Error("Empty catalogue");
+    return entries;
+  }
+
+  async function fetchGroup(group) {
+    if(group==="extended") {
+      loadedGroups.set(group,await extendedEntries());
+      return;
+    }
+    const url = new URL(group==="stars" ? "data/stars.json" : `data/dso/${group}.json`, assetBase || document.baseURI);
     url.searchParams.set("v", assetVersion);
     return fetch(url, { credentials:"omit", referrerPolicy:"no-referrer" }).then(response => {
       if (!response.ok) throw new Error("Group unavailable");
       return response.json();
     }).then(rows => {
-      const entries = rows.map(([name,ra,dec,,type,,alias]) => indexTarget({ name,ra,dec,type },[alias]));
+      const entries = group === "stars" ? rows : rows.map(([name,ra,dec,,type,,alias]) => indexTarget({ name,ra,dec,type },[alias]));
       loadedGroups.set(group, entries);
       if (loadedGroups.size > 4) loadedGroups.delete(loadedGroups.keys().next().value);
     });
   }
 
   function findTargets(query) {
-    const group = loadedGroups.get(targetGroupKey(query)) || [];
+    const bucket = targetGroupKey(query);
+    let group = loadedGroups.get(bucket) || [];
     const custom = query.match(/^\s*(\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*$/);
     if (custom && +custom[1] < 24 && Math.abs(+custom[2]) <= 90) {
       const name = `J2000 · ${+custom[1]}h, ${+custom[2]}°`;
@@ -1970,6 +2062,16 @@
     }
     const term = normaliseTarget(query);
     if (!term) return [];
+    if (bucket==="stars") {
+      const id=term.replace(/^(hip|hd|hr)/,prefix=>prefix.toUpperCase()+" ");
+      const subset=[];
+      for(const row of group) {
+        if (!row[6].includes(id)) continue;
+        const keys=row[6].split(",");
+        if(subset.length<8 || keys.includes(id)) subset.push(indexTarget({name:row[0],ra:row[1],dec:row[2],type:"Star"},keys));
+      }
+      group=subset;
+    }
     const exact = [], prefix = [], partial = [];
     for (const source of [targetIndex,group]) for (const {target, keys} of source) {
       if (keys.includes(term)) exact.push(target);
@@ -2056,7 +2158,7 @@
           aria-label="${selected ? "Remove" : moon ? "Already plotted" : "Add"} ${escapeHtml(name)}">
           <span>${escapeHtml(name)}</span><b>${action}</b></button>`;
       }
-      const remaining = items.filter(item => !chosen.includes(item.target));
+      const remaining = items.filter(item => !chosen.some(t => t.name === item.target?.name));
       const message = failed || (group && groupError === group) ? "Catalogue offline. Showing local matches." : (group && loadingGroup === group) || (indexRequest && !catalogueReady) ? "Searching…" : "No other matches. Try an ID or J2000 RA (hours), Dec (degrees), e.g. 5.588, -5.39";
       list.innerHTML = chosen.map(target => row({name: target.name, target}, true)).join("") +
         (chosen.length === 2 ? '<small role="status">Remove a target to add another.</small>' :
@@ -2210,29 +2312,30 @@
 
   function weatherPanel(day = state.selectedDay, mobile = false) {
     const night = weatherForCalendarDay(day);
-    const title = (night?.label || shortWeatherDate(calendarDate(day))) + " Forecast";
+    const title = (night?.label || shortWeatherDate(calendarDate(day)));
     if (!night) {
       const outside = state.weather.length > 0;
       if (outside && mobile) return "";
       const message = !state.hasLocation ? "Set your location to see observing conditions."
         : outside ? "Outside the 7-day forecast window"
         : state.weatherState === "loading" ? "Loading local observing conditions." : "Weather forecast unavailable for this location.";
-      return `<span class="amc-weather"><b>${title}</b><span class="${outside ? "amc-forecast-window-note" : "amc-weather-note"}">${message}</span></span>`;
+      return `<span class="amc-weather"><b>${title}</b><span class="${outside ? "amc-forecast-window-note" : "amc-weather-note"}">${message}</span>${state.hasLocation && outside ? '<button type="button" data-return>Back to Today</button>' : state.weatherState === "error" ? '<button type="button" data-refresh>Retry forecast</button>' : ""}</span>`;
     }
     return `<span class="amc-weather amc-night" data-night="${night.dateKey}">
+      <span class="amc-night-tools"><strong>7-Day Forecast</strong>${isTodayDay(day) ? "" : `<button type="button" data-return>Back to Today</button>`}<button type="button" class="amc-units" aria-label="Fahrenheit" aria-pressed="${state.fahrenheit}"><span>°C</span><span>°F</span></button></span>
       <span class="amc-night-head">
         <button type="button" data-step="-1" aria-label="Previous forecast day">‹</button>
         <b role="heading" aria-level="3">${title}</b>
         <button type="button" data-step="1" aria-label="Next forecast day">›</button>
       </span>
       <span class="amc-night-message" role="status"></span>
-      <span class="amc-periods">${night.segments.map((slot,i) => `<button type="button" data-period="${i}" aria-pressed="${i === state.period}" aria-label="${slot.label}, ${observingRating(slot.observingScore).label}">
+      <span class="amc-periods">${night.segments.map((slot,i) => `<button type="button" data-period="${i}" aria-pressed="${i === state.period}" aria-label="${slot.label}, ${observingRating(slot.observingScore).label}" title="${slot.label} · ${observingRating(slot.observingScore).label}">
         ${Number.isFinite(slot.observingScore) ? weatherIcon(slot.kind) : "<b>—</b>"}<span>${slot.label.replaceAll(":00","").replace("-", "–")}h</span>
       </button>`).join("")}</span>
       <span class="amc-cloud-title">Hourly cloud cover</span>
       ${cloudGraph(night)}
       <span class="amc-conditions" aria-live="polite">${conditions(night)}</span>
-      <span class="amc-night-foot">Forecasts and sky ratings are estimates. ${weatherUpdatedLine()}</span>
+      <span class="amc-night-foot"><span>Estimates · Peak hourly rain or snow chance and gusts, lowest visibility.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather">↻</button></span>
     </span>`;
   }
 
@@ -2265,12 +2368,15 @@
       ["Seeing", seeingLabel(slot.seeing), "M2 12Q12-2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"],
       ["Transparency", transparencyLabel(slot.transparency), "M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"],
       ["Wind", Math.round(slot.wind) + " km/h", "M2 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3"],
+      ["Gusts", Math.round(slot.gusts) + " km/h", "M4 22V3l16 4v5L4 16M10 5v9M15 6v7"],
+      ["Dew point", Math.round(state.fahrenheit ? slot.dewPoint*1.8+32 : slot.dewPoint) + (state.fahrenheit ? "°F":"°C"), "M12 2Q-1 18 12 19Q25 18 12 2ZM4 22h16"],
+      ["Precipitation", Math.round(slot.precipitation) + "%", "M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M8 13l-2 6m7-6-3 8m8-8-2 6"],
+      ["Visibility", (slot.visibility/1000).toFixed(1) + " km", "M1 13h22M4 17h16M7 21h10M6 10a6 6 0 0 1 12 0"],
       ["Humidity", Math.round(slot.humidity) + "%", "M12 2Q-2 20 12 22Q26 20 12 2ZM9 15q0 3 3 3"]
     ];
     return tiles.map(([name, value, path], i) => `<span class="amc-reading"${i === 0 ? ` style="--rating:${observingColour(rating.key)}"` : ""}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
-      <small>${name}</small><b>${available || !i ? value : "—"}</b></span>`).join("") +
-      `<button type="button" class="amc-units" aria-label="Use degrees ${state.fahrenheit ? "Celsius" : "Fahrenheit"}">${state.fahrenheit ? "°F / °C" : "°C / °F"}</button>`;
+      <small>${name}</small><b>${available || !i ? value : "—"}</b></span>`).join("");
   }
 
   async function forecastAction(button) {
@@ -2286,11 +2392,13 @@
         if (!data) return;
         node.querySelectorAll("[data-period]").forEach((item,i) => item.setAttribute("aria-pressed", i === state.period));
         node.querySelector(".amc-period-band").setAttribute("x", state.period * 80);
+        node.querySelector(".amc-units").setAttribute("aria-pressed",state.fahrenheit);
         node.querySelector(".amc-conditions").innerHTML = conditions(data);
       });
       if (button.matches(".amc-units")) panel.querySelector(".amc-units").focus({ preventScroll: true });
       return;
     }
+    if (state.mobileMonthTransition || night.dateKey !== calendarDate(state.selectedDay)) return;
     const next = addIsoDate(night.dateKey, step);
     const message = panel.querySelector(".amc-night-message");
     if (!state.weather.some(item => item.dateKey === next)) {
@@ -2562,10 +2670,10 @@
     const temperature = avg(samples.map(sample => sample.temperature));
     const humidity = avg(samples.map(sample => sample.humidity));
     const dewPoint = avg(samples.map(sample => sample.dewPoint));
-    const precipitation = avg(samples.map(sample => sample.precipitation));
+    const precipitation = Math.max(0,...samples.map(sample => sample.precipitation).filter(Number.isFinite));
     const wind = avg(samples.map(sample => sample.wind));
-    const gusts = avg(samples.map(sample => sample.gusts));
-    const visibility = avg(samples.map(sample => sample.visibility));
+    const gusts = Math.max(0,...samples.map(sample => sample.gusts).filter(Number.isFinite));
+    const visibility = Math.min(...samples.map(sample => sample.visibility).filter(Number.isFinite));
     const cape = avg(samples.map(sample => sample.cape));
     const code = representativeWeatherCode(samples.map(sample => sample.code));
     const temperatures = samples.map(sample => sample.temperature).filter(Number.isFinite);
@@ -2581,12 +2689,12 @@
     let observingScore = complete ? clamp(transparency * .68 + seeing * .22 + (100 - precipitation) * .1 - Math.max(0, weatherCodeSeverity(code) - 2) * 3, 0, 100) : null;
     // Hard limits prevent favourable averages hiding cloud, rain, fog or strong wind.
     if (complete) {
-      if (cloud > 70 || precipitation >= 60 || wind >= 40 || gusts >= 60 || visibility < 1000 || code >= 45) observingScore = Math.min(observingScore, 44);
-      else if (cloud > 40 || precipitation >= 30 || wind >= 25 || gusts >= 40 || visibility < 5000) observingScore = Math.min(observingScore, 63);
+      if (cloud >= 60 || precipitation >= 60 || wind >= 40 || gusts >= 60 || visibility < 1000 || code >= 45) observingScore = Math.min(observingScore, 44);
+      else if (cloud > 35 || precipitation >= 30 || wind >= 25 || gusts >= 40 || visibility < 5000) observingScore = Math.min(observingScore, 63);
       else if (cloud > 20 || precipitation >= 15 || wind >= 15 || gusts >= 25 || humidity >= 90) observingScore = Math.min(observingScore, 77);
       else if (cloud > 10 || precipitation > 5 || humidity > 80 || visibility < 15000) observingScore = Math.min(observingScore, 89);
     }
-    return { label, cloudHours, cloud, temperature, humidity, dewPoint, precipitation, wind, gusts, visibility, cape, code, transparency, seeing, observingScore, kind: weatherKind(code, cloud) };
+    return { label, cloudHours, cloud, temperature, humidity, dewPoint, precipitation, wind, gusts, visibility, cape, code, transparency, seeing, observingScore, kind: slotIcon(code,cloud,precipitation,wind,gusts,visibility,observingScore) };
   }
 
   function calculateDailySky(day) {
@@ -3181,7 +3289,9 @@
     const initial = safeStorageGet(personalKey);
     const rows = readPersonalEvents();
     const entries = rows.map((row,index) => row.date === date
-      ? `<button type="button" data-edit="${index}">Edit · ${escapeHtml(row.title)}</button>` : "").join("");
+      ? `<span class="amc-edit-row"><span>${escapeHtml(row.title)}</span>
+          <button type="button" data-edit="${index}" aria-label="Edit ${escapeHtml(row.title)}"><svg viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1ZM14 6l4 4"/></svg></button>
+          <button type="button" data-bin="${index}" aria-label="Delete ${escapeHtml(row.title)}"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></span>` : "").join("");
     dialog.innerHTML = `<form>
       <strong id="amc-editor-title">My Events · ${shortWeatherDate(date)} ${date.slice(0,4)}</strong>
       ${entries}
@@ -3206,6 +3316,10 @@
       remove.hidden = false;
       remove.textContent = "Delete";
       title.focus();
+    });
+    form.querySelectorAll("[data-bin]").forEach(button => button.onclick = () => {
+      const index = Number(button.dataset.bin);
+      if (window.confirm(`Delete “${rows[index].title}”?`)) commit(rows.filter((_,i) => i !== index));
     });
     function commit(next) {
       if (initial !== safeStorageGet(personalKey)) {
@@ -4023,9 +4137,9 @@
     if ((code >= 51 && code <= 67)) return "rain";
     if (code >= 45 && code <= 48) return "fog";
     if (cloud <= 10) return "stars";
-    if (cloud <= 30) return "cloudThreeStars";
-    if (cloud <= 50) return "cloudTwoStars";
-    if (cloud <= 80) return "cloudOneStar";
+    if (cloud <= 20) return "cloudThreeStars";
+    if (cloud <= 35) return "cloudTwoStars";
+    if (cloud < 60) return "cloudOneStar";
     return "cloudy";
   }
 
@@ -4046,8 +4160,17 @@
     return 1;
   }
 
+  function slotIcon(code,cloud,risk,wind,gusts,visibility,score) {
+    if (code >= 45) return weatherKind(code,cloud);
+    if (visibility < 1000) return "fog";
+    if (wind >= 40 || gusts >= 60) return "wind";
+    if (risk >= 60) return "risk";
+    if (cloud <= 10 && score < 64) return "caution";
+    return weatherKind(code,cloud);
+  }
+
   function weatherIconKinds(segments, fallback) {
-    return segments.map(segment => weatherKind(segment.code, segment.cloud) || fallback);
+    return segments.map(segment => segment.kind || fallback);
   }
 
   function uniqueArticles(items) {
@@ -4166,6 +4289,9 @@
     const smallStars = `${star}<path d="M6.5 5 7 6.4l1.4.6-1.4.6L6.5 9 6 7.6 4.6 7 6 6.4Z" fill="currentColor" stroke="none"/>`;
     const cloud = `<path d="M7 17h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.2-1.7A4.7 4.7 0 0 0 7 17Z"/>`;
     const icons = {
+      wind: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}><path d="M2 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3"/></svg>`,
+      risk: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}><path d="M9 2Q-4 21 9 21Q22 21 9 2ZM20 7v7m0 3v1"/></svg>`,
+      caution: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}><path d="M12 3 2 21h20ZM12 9v5m0 3v.2"/></svg>`,
       stars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${smallStars}<path d="M12 13.5 13 16l2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z" fill="currentColor" stroke="none"/></svg>`,
       cloudThreeStars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}><path d="M11 19h8a2.5 2.5 0 0 0 .2-5 3.3 3.3 0 0 0-5.9-1.3A2.8 2.8 0 0 0 11 19Z"/><path d="M5 3.5 5.7 5l1.6.7-1.6.7L5 8l-.7-1.6-1.6-.7L4.3 5Zm6-1 1 2.1 2.1 1-2.1 1-1 2.1-1-2.1-2.1-1 2.1-1Zm7 2.5.7 1.5 1.6.7-1.6.7L18 9.5l-.7-1.6-1.6-.7 1.6-.7ZM5.5 11l.8 1.6 1.7.7-1.7.8-.8 1.6-.8-1.6-1.7-.8 1.7-.7Z" fill="currentColor" stroke="none"/></svg>`,
       cloudTwoStars: `<svg viewBox="0 0 24 24" aria-hidden="true" ${stroke}>${cloud}${star}</svg>`,
