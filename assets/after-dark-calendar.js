@@ -130,6 +130,7 @@
     mobileRailFrame: null,
     mobileRailTimer: null,
     mobileRailSyncing: false,
+    mobileRailRevision: 0,
     mobileRailIgnoreUntil: 0,
     mobileRailMonthId: "",
     mobileRailFocusKey: "",
@@ -917,19 +918,25 @@
     });
     if (!active) return;
     if (state.mobileRailTimer) window.clearTimeout(state.mobileRailTimer);
+    // Ignore callbacks for an earlier selection after a rapid swipe or page restore.
+    const revision = ++state.mobileRailRevision;
+    const animate = smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     state.mobileRailSyncing = true;
     state.mobileRailIgnoreUntil = performance.now() + (smooth ? 440 : 160);
     const left = Math.max(0, Math.min(active.offsetLeft + active.offsetWidth / 2 - els.mobileDayRail.clientWidth / 2, els.mobileDayRail.scrollWidth - els.mobileDayRail.clientWidth));
-    els.mobileDayRail.scrollTo({ left, behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    els.mobileDayRail.scrollTo({ left, behavior: animate ? "smooth" : "instant" });
+    if (!animate) updateMobileRailFocus(false);
     window.setTimeout(() => {
+      if (revision !== state.mobileRailRevision) return;
       centreMobileRailChip(active);
       els.mobileDayRail.classList.remove("is-inline-dragging");
       window.requestAnimationFrame(() => {
+        if (revision !== state.mobileRailRevision) return;
         state.mobileRailSyncing = false;
         if (state.mobileRailTimer) window.clearTimeout(state.mobileRailTimer);
         updateMobileRailFocus(false);
       });
-    }, smooth ? 320 : 80);
+    }, animate ? 320 : 80);
   }
 
   function centreMobileRailChip(chip) {
