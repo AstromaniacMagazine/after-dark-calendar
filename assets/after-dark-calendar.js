@@ -239,6 +239,8 @@
     await showMonth(defaultMonthId());
     if (savedLocation) finishSavedLocationRestore();
     scheduleNowRefresh();
+    // Let the first carousel layout centre the selected date before reveal.
+    if (isMobileCarousel()) await new Promise(resolve => requestAnimationFrame(resolve));
     root.dataset.ready = "true";
     root.dispatchEvent(new CustomEvent("amc:ready", { bubbles: true, detail: { version: root.dataset.version } }));
   }
@@ -600,9 +602,9 @@
           </span>
           <span class="amc-moon-line">
             <span class="amc-moon-visual"${mobileCarousel && !mobileReady ? ` data-moon-unrendered="${day}"` : ""}>${mobileCarousel && !mobileReady ? "" : moonGraphic(day, "day")}</span>
-            <span class="amc-moon-copy"><b>${escapeHtml(moon.name)}</b><span>${moon.phase}% lit</span></span>
+            <span class="amc-moon-copy"><b title="${escapeHtml(moon.name)}">${escapeHtml(moon.name.replace(/ \(Full Moon\)$/i, ""))}</b><span>${moon.phase}% lit</span></span>
           </span>
-          <span class="amc-dark-line"><span>Astro night</span> <strong>${durationClock(nightInfo)}</strong></span>
+          <span class="amc-dark-line"><span>Astro night</span> <strong>${state.hasLocation ? durationClock(nightInfo) : "—"}</strong></span>
           <span class="amc-tags">${tagsFor(events).map(tag => `<span class="amc-tag ${tag.css}">${tag.label}</span>`).join("")}</span>
           <span class="amc-expanded">${expanded ? expandedDay(day, weekday, moon, events, primary, mobileCarousel) : ""}</span>
         </${element}>
@@ -1048,7 +1050,7 @@
       if (state.mobileScrollAnimationFrame) window.cancelAnimationFrame(state.mobileScrollAnimationFrame);
       state.mobileScrollAnimationFrame = null;
       els.grid.classList.remove("is-mobile-programmatic");
-      els.grid.scrollTo({ left, behavior: "auto" });
+      els.grid.scrollTo({ left, behavior: "instant" });
       return;
     }
     animateMobileScroll(left);
