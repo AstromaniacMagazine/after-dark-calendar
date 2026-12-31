@@ -6,6 +6,7 @@
     "usnoPhases": "https://aa.usno.navy.mil/api/moon/phases/year?year=2027",
     "usnoSeasons": "https://aa.usno.navy.mil/api/seasons?year=2027",
     "imo2027": "https://www.imo.net/files/meteor-shower/cal2027.pdf",
+    "imoQuadrantids": "https://www.imo.net/2026/12/viewing-the-2027-quadrantid-meteor-shower/",
     "almanac": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
     "solar": "https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html",
     "lunar": "https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html"
@@ -500,7 +501,7 @@
       1,
       4,
       "Quadrantids",
-      "03:25",
+      "03:30–05:45",
       80,
       "Little lunar interference near New Moon."
     ],

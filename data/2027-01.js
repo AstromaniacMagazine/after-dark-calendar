@@ -54,10 +54,10 @@
       {
         "type": "meteor",
         "title": "Quadrantids meteor shower peak",
-        "copy": "Predicted maximum near 03:25 UTC. Little lunar interference near New Moon. Ideal zenithal hourly rate about 80; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+        "copy": "Peak estimates span 03:30–05:45 UTC. Europe and northern Africa are well placed. Look before dawn under dark skies. The waning crescent should cause little interference.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
-          "imo2027"
+          "imo2027", "imoQuadrantids"
         ],
         "mediaKey": "meteor"
       },
@@ -206,7 +206,7 @@
     {
       "day": 4,
       "title": "Quadrantids meteor shower peak",
-      "text": "Predicted maximum near 03:25 UTC. Little lunar interference near New Moon. Ideal zenithal hourly rate about 80; actual observed counts are usually lower. Observe around the peak on adjacent nights; timing is a prediction.",
+      "text": "Peak estimates span 03:30–05:45 UTC. Europe and northern Africa are well placed. Look before dawn under dark skies. The waning crescent should cause little interference.",
       "imageKey": "meteor"
     },
     {
@@ -240,6 +240,11 @@
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
     "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 31 December 2026."
   },
+  "imoQuadrantids": {
+    "label": "IMO Quadrantids observing guide",
+    "url": "https://www.imo.net/2026/12/viewing-the-2027-quadrantid-meteor-shower/",
+    "note": "December update to the 2027 peak predictions."
+  },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
     "url": "https://www.imo.net/files/meteor-shower/cal2027.pdf",
@@ -247,7 +252,7 @@
   },
   "nasaEclipses2027": {
     "label": "NASA eclipse catalogues: 2027",
-    "url": "https://eclipse.gsfc.nasa.gov/",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
     "note": "Two solar and three catalogued penumbral lunar eclipses in 2027. The July graze is marginal and effectively unobservable; visibility is location dependent."
   },
   "phaseDiagrams": {

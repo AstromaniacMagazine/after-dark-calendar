@@ -16,12 +16,36 @@
     "30": "Last Quarter 00:54 UTC"
   },
   "eventData": {
+    "3": [
+      {
+        "type": "moon",
+        "title": "Moon at apogee",
+        "copy": "The Moon reaches about 405,221 km from Earth’s centre at 05:41 UTC. Keep the same focal length for a size comparison with the Moon on 19 March.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": null
+      }
+    ],
     "4": [
       {
         "type": "sky",
         "title": "Moon near Venus",
         "copy": "Venus passes 2.1° north of the Moon around 18:59 UTC. Try a twilight landscape with the waning crescent and Venus. Wait for both to clear your horizon.",
         "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "6": [
+      {
+        "type": "sky",
+        "title": "Moon near Mercury",
+        "copy": "Mercury passes 1.2° north of the thin waning crescent around 05:28 UTC. Check your eastern horizon and local dawn before planning a photograph.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -96,6 +120,16 @@
           "almanac2027"
         ],
         "mediaKey": "planets"
+      },
+      {
+        "type": "moon",
+        "title": "Moon at perigee",
+        "copy": "At 04:31 UTC the Moon is about 366,440 km from Earth’s centre. Compare the lunar disc with your 3 March image at the same scale.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": null
       }
     ],
     "20": [
@@ -217,7 +251,7 @@
   },
   "nasaEclipses2027": {
     "label": "NASA eclipse catalogues: 2027",
-    "url": "https://eclipse.gsfc.nasa.gov/",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
     "note": "Two solar and three catalogued penumbral lunar eclipses in 2027. The July graze is marginal and effectively unobservable; visibility is location dependent."
   },
   "phaseDiagrams": {

@@ -62,6 +62,28 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "sky",
+        "title": "Pollux near the Moon",
+        "copy": "Pollux passes 4.7° north of the first-quarter Moon at about 23:23 UTC. Allow room for Castor if framing the Gemini pair.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "14": [
+      {
+        "type": "moon",
+        "title": "Moon at perigee",
+        "copy": "The Moon comes within about 370,001 km of Earth’s centre at 00:41 UTC. The terminator is a good place to look for long crater shadows.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": null
       }
     ],
     "15": [
@@ -99,6 +121,16 @@
           "fullMoonNames"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "sky",
+        "title": "Spica near the Moon",
+        "copy": "Spica passes 2.8° north of the Moon around 12:09 UTC. Try separate exposures for the bright lunar disc and the star.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "23": [
@@ -205,7 +237,7 @@
   },
   "nasaEclipses2027": {
     "label": "NASA eclipse catalogues: 2027",
-    "url": "https://eclipse.gsfc.nasa.gov/",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
     "note": "Two solar and three catalogued penumbral lunar eclipses in 2027. The July graze is marginal and effectively unobservable; visibility is location dependent."
   },
   "phaseDiagrams": {

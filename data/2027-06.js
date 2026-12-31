@@ -28,6 +28,18 @@
         "mediaKey": null
       }
     ],
+    "6": [
+      {
+        "type": "sky",
+        "title": "Moon near Mercury",
+        "copy": "Mercury passes 2.7° south of the young Moon around 06:29 UTC. Check their altitude in evening twilight after sunset at your location.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "9": [
       {
         "type": "sky",
@@ -62,6 +74,30 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      }
+    ],
+    "14": [
+      {
+        "type": "sky",
+        "title": "Spica near the Moon",
+        "copy": "Spica passes 3.0° north of the Moon around 01:01 UTC. Frame the pair with space for the Moon’s motion.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "16": [
+      {
+        "type": "sky",
+        "title": "Venus near Aldebaran",
+        "copy": "At about 10:11 UTC Venus passes 4.7° north of Aldebaran. Check morning twilight and your eastern horizon for a chance to capture their contrasting colours.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "17": [
@@ -171,7 +207,7 @@
   },
   "nasaEclipses2027": {
     "label": "NASA eclipse catalogues: 2027",
-    "url": "https://eclipse.gsfc.nasa.gov/",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
     "note": "Two solar and three catalogued penumbral lunar eclipses in 2027. The July graze is marginal and effectively unobservable; visibility is location dependent."
   },
   "phaseDiagrams": {

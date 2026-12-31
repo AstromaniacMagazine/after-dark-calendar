@@ -38,6 +38,30 @@
         "mediaKey": "meteor"
       }
     ],
+    "7": [
+      {
+        "type": "sky",
+        "title": "Venus near Saturn",
+        "copy": "Venus passes 0.6° north of Saturn around 16:00 UTC. Check the pre-dawn view from your site and bracket exposures to capture the brightness difference.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "9": [
+      {
+        "type": "moon",
+        "title": "Moon at perigee",
+        "copy": "The waxing crescent reaches about 366,635 km from Earth’s centre at 20:07 UTC. Try a longer exposure for earthshine after sunset.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": null
+      }
+    ],
     "11": [
       {
         "type": "meteor",
@@ -80,6 +104,18 @@
         "title": "Mars near Regulus",
         "copy": "Mars passes 1.1° north of Regulus around 10:58 UTC. A compact pairing with contrasting colours. A short telephoto lens should fit both.",
         "fact": "Global alignment time. Check local darkness and altitude.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
+    "17": [
+      {
+        "type": "sky",
+        "title": "Spica near the Moon",
+        "copy": "At about 19:16 UTC Spica passes 2.9° north of the Moon. A wider frame can include the pair above the landscape.",
+        "fact": "Geocentric prediction. Check the timing and visibility from your site.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -179,7 +215,7 @@
   },
   "nasaEclipses2027": {
     "label": "NASA eclipse catalogues: 2027",
-    "url": "https://eclipse.gsfc.nasa.gov/",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
     "note": "Two solar and three catalogued penumbral lunar eclipses in 2027. The July graze is marginal and effectively unobservable; visibility is location dependent."
   },
   "phaseDiagrams": {
