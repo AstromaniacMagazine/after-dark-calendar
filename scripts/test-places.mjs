@@ -63,6 +63,16 @@ try {
       }
     }
     assert(await root.locator(add).isDisabled());
+    const geometry = await root.locator(".amc-place-strip").evaluate(strip => {
+      const tabs = [...strip.children].map(el => el.getBoundingClientRect());
+      return tabs.slice(1).map((tab,i) => tabs[i].right - tab.left);
+    });
+    assert(geometry.every(px => px >= 6 && px <= 12), "Tabs must overlap slightly");
+    assert(await active.evaluate(el => {
+      const {left,right} = el.getBoundingClientRect();
+      const rail = el.closest(".amc-place-strip").getBoundingClientRect();
+      return left >= rail.left - 1 && right <= rail.right + 1;
+    }), "Active tab must scroll into view");
     await click('[data-place="1"]');
     await night.waitFor();
     assert.equal(calls,5,"Fresh forecast should be reused");

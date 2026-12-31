@@ -4312,30 +4312,35 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   }
 }
 
-/* 1.3.4 · Location rail and frosted surfaces. Only raised layers need live blur. */
+/* 1.3.4 · Location rail and frosted surfaces. Blur shared surfaces once, keeping individual dates light. */
 @property --tint-position {
   syntax:"<percentage>";
   inherits:true;
   initial-value:50%;
 }
 .amc-sky-calendar {
-  --tint-left:#c9cbd0;
-  --tint-right:#9bc9f7;
+  --tint-left:#babdc5;
+  --tint-right:#82b6ef;
   --glint:#fff9;
   --rim:#ffffffa8;
-  --shade:#2334551c;
+  --shade:#18345325;
   --tint:color-mix(in srgb,var(--tint-right) var(--tint-position),var(--tint-left));
-  --frost:linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,transparent),color-mix(in srgb,var(--panel) 61%,transparent));
+  --sheen:color-mix(in srgb,var(--starlight) 18%,transparent);
+  --frost:linear-gradient(135deg,var(--sheen),transparent 44%,var(--sheen)),
+    linear-gradient(155deg,color-mix(in srgb,var(--panel) 82%,transparent),color-mix(in srgb,var(--panel) 49%,transparent));
   --lift:inset 0 1px var(--glint),0 2px 4px var(--shade),0 10px 24px var(--shade);
   background:
-    radial-gradient(ellipse 85% 48% at 82% 4%,var(--tint),transparent),
+    radial-gradient(ellipse 47% 29% at 22% 13%,color-mix(in srgb,var(--starlight) 34%,transparent),transparent),
+    radial-gradient(ellipse 53% 35% at 86% 28%,var(--tint),transparent),
+    radial-gradient(ellipse 50% 29% at 76% 90%,color-mix(in srgb,var(--starlight) 24%,transparent),transparent),
+    linear-gradient(125deg,transparent 35%,var(--sheen) 46%,transparent 61%),
     radial-gradient(ellipse 85% 45% at 7% 72%,var(--tint),transparent),
     linear-gradient(158deg,var(--bg),color-mix(in srgb,var(--bg) 60%,var(--tint)));
   transition:--tint-position .24s ease-out;
   border-radius:16px;
   box-shadow:inset 0 1px var(--glint),0 12px 36px var(--shade);
 }
-.amc-sky-calendar:not([data-theme=light]) { --glint:#ffffff20; --rim:#ffffff20; --shade:#0003; }
+.amc-sky-calendar:not([data-theme=light]) { --sheen:color-mix(in srgb,var(--starlight) 9%,transparent); --glint:#ffffff33; --rim:#ffffff20; --shade:#0003; }
 .amc-sky-calendar[data-theme=dark] { --tint-left:#454269; --tint-right:#0b4963; }
 .amc-sky-calendar[data-theme=red] { --tint-left:#50081c; --tint-right:#582014; --glint:#ffa09226; --rim:#ff877322; }
 .amc-sky-calendar[data-theme=teal] { --tint-left:#134332; --tint-right:#105066; }
@@ -4360,7 +4365,9 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   overflow-x:auto;
   scrollbar-width:none;
   overscroll-behavior-inline:contain;
-  gap:2px;
+  gap:0;
+  padding-inline:12px;
+  isolation:isolate;
 }
 .amc-place-strip::-webkit-scrollbar { display:none; }
 .amc-place-bar button {
@@ -4398,28 +4405,48 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 .amc-place {
   display:flex;
   flex:1 1 auto;
-  min-width:154px;
-  width:clamp(154px,16vw,224px);
-  border-radius:15px 15px 0 0;
+  min-width:161px;
+  position:relative;
+  width:clamp(161px,19vw,280px);
+  border-radius:19px 19px 0 0;
   align-items:center;
-  background:color-mix(in srgb,var(--mast) 60%,transparent);
-  box-shadow:inset 0 1px #ffffff25;
-  padding:2px 4px 2px 0;
+  background:linear-gradient(180deg,#ffffff13,transparent),color-mix(in srgb,var(--mast) 87%,var(--starlight));
+  box-shadow:inset 0 1px #ffffff38, -3px 1px 6px #0002;
+  padding:3px 10px 3px 0;
 }
-.amc-place.current { background:var(--mast); box-shadow:inset 0 2px var(--starlight); }
+.amc-place + .amc-place { margin-left:-9px; }
+.amc-place.current {
+  z-index:1;
+  background:linear-gradient(180deg,#ffffff0c,transparent 60%),var(--mast);
+  box-shadow:inset 0 1px #ffffff42,0 -2px 10px #0003;
+}
+/* Reverse curves bridge the active tab into the header without covering controls. */
+.amc-place.current::before,.amc-place.current::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  bottom:0;
+  width:12px;
+  height:12px;
+  right:100%;
+  background:radial-gradient(circle at top left,transparent 11px,var(--mast) 12px);
+}
+.amc-place.current::after { left:100%; right:auto; transform:scaleX(-1); }
 .amc-place-bar [data-place] {
   display:block;
   font-size:14px;
   line-height:36px;
   text-align:left;
   flex:1;
-  padding:0 4px 0 15px;
+  padding:0 3px 0 18px;
   white-space:nowrap;
   text-overflow:ellipsis;
   overflow:hidden;
   min-width:0;
 }
 .amc-place.current [data-place] { font-weight:790; }
+.amc-place-bar .amc-place [data-place]:hover { background:none; }
+.amc-place:not(.current):hover { box-shadow:inset 0 1px var(--starlight),inset 0 0 18px #ffffff12; }
 .amc-place-bar [data-place-close] { font-size:18px; min-width:30px; height:30px; }
 .amc-accent {
   position:absolute;
@@ -4462,7 +4489,7 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 #amc-tint::-moz-range-thumb { width:14px; height:14px; background:var(--panel); border:3px solid var(--accent); border-radius:50%; }
 .amc-sky-calendar .amc-top {
   border-radius:0 0 12px 12px;
-  background:linear-gradient(160deg,var(--mast) 10%,color-mix(in srgb,var(--mast) 85%,transparent));
+  background:linear-gradient(180deg,var(--mast),color-mix(in srgb,var(--mast) 81%,transparent));
   box-shadow:0 6px 16px var(--shade);
   margin-bottom:12px;
   z-index:6;
@@ -4485,7 +4512,8 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
 }
 @media (max-width:600px) {
   .amc-place-bar { padding:4px 3px 0; gap:0; }
-  .amc-place { flex:0 0 158px; }
+  .amc-place { flex:0 0 166px; }
+  .amc-place-strip { padding-inline:8px; mask-image:linear-gradient(to right,#000 calc(100% - 10px),transparent); }
   .amc-place-bar [data-place] { font-size:13px; padding-left:10px; }
   .amc-sky-calendar .amc-brand-lockup { grid-column:1/-1; }
   .amc-sky-calendar .amc-top .amc-manual-location { grid-column:2/5; }
@@ -4500,7 +4528,9 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   border-radius:12px;
 }
 .amc-sky-calendar .amc-intel-strip {
-  background:linear-gradient(105deg,color-mix(in srgb,var(--panel) 94%,transparent),color-mix(in srgb,var(--panel) 68%,transparent) 55%,color-mix(in srgb,var(--panel) 85%,transparent));
+  background:linear-gradient(115deg,transparent 20%,var(--sheen) 40%,transparent 52%),
+    linear-gradient(105deg,color-mix(in srgb,var(--panel) 84%,transparent),color-mix(in srgb,var(--panel) 48%,transparent) 55%,color-mix(in srgb,var(--panel) 77%,transparent));
+  backdrop-filter:blur(16px) saturate(130%);
   box-shadow:inset 0 1px var(--glint),0 4px 8px var(--shade),0 12px 26px var(--shade);
 }
 .amc-intel-plate small { font-size:12px; }
@@ -4535,10 +4565,10 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
     box-shadow:inset 0 1px var(--glint),0 2px 5px var(--shade);
   }
   .amc-grid .amc-day[aria-expanded=true] .amc-expanded,.amc-grid .amc-leaving {
-    background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,transparent),color-mix(in srgb,var(--panel) 80%,transparent));
+    background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 90%,transparent),color-mix(in srgb,var(--panel) 64%,transparent));
     backdrop-filter:blur(18px) saturate(125%);
     border-radius:15px;
-    box-shadow:inset 0 2px var(--glint),0 6px 0 color-mix(in srgb,var(--accent) 55%,var(--panel)),0 18px 38px #0005;
+    box-shadow:inset 0 2px var(--glint),inset 0 0 26px var(--sheen),0 6px 0 color-mix(in srgb,var(--accent) 55%,var(--panel)),0 18px 38px #0005;
   }
   .amc-grid .amc-leaving { display:grid; grid-template-rows:auto auto minmax(0,1fr); position:absolute; z-index:99; pointer-events:none; border:5px solid var(--accent); padding:9px; gap:6px; overflow:hidden; }
   .amc-leaving:not(:has(.amc-expanded-observing)) { grid-template-rows:auto minmax(0,1fr); }
@@ -4551,6 +4581,10 @@ body.amc-standalone-body:has(.amc-sky-calendar[data-theme="teal"]) { --page-bg: 
   .amc-intel-copy span { font-size:12.5px; line-height:1.16; }
   .amc-intel-card { padding-block:3px; }
   .amc-intel-plate small { font-size:11.5px; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .amc-sky-calendar { --frost:var(--panel); }
+  .amc-sky-calendar .amc-intel-strip,.amc-grid .amc-day[aria-expanded=true] .amc-expanded { background:var(--panel); backdrop-filter:none; }
 }
 @media (prefers-reduced-motion:reduce) { .amc-sky-calendar { transition:none; } }
 @media print { .amc-place-bar { display:none; } }
