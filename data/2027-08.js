@@ -204,7 +204,7 @@
   },
   "nasaEclipses2027": {
     "label": "NASA eclipse catalogues: 2027",
-    "url": "https://eclipse.gsfc.nasa.gov/",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
     "note": "Two solar and three catalogued penumbral lunar eclipses in 2027. The July graze is marginal and effectively unobservable; visibility is location dependent."
   },
   "phaseDiagrams": {

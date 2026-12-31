@@ -58,6 +58,20 @@ try {
       await plot.click({position:{x:rect.width*(i+.5)/4,y:24}});
       assert.equal(await night.locator('[data-period][aria-pressed="true"]').getAttribute("data-period"),String(i));
       assert.equal(await night.locator('.amc-period-band').getAttribute("x"),String(i*80));
+      const link = await night.evaluate((panel,i)=>{
+        const day = document.querySelector('.amc-day[data-day="28"]');
+        const colour = selector => getComputedStyle(day.querySelectorAll(selector)[i]).backgroundColor;
+        const cloud = [...panel.querySelectorAll(".amc-cloud-plot circle")].slice(i*4,i*4+4)
+          .reduce((total,node)=>total + 100 - Number(node.getAttribute("cy")),0)/4;
+        const ratings = [getComputedStyle(panel.querySelector(".amc-period-band")).fill,
+          getComputedStyle(panel.querySelector(".amc-reading")).backgroundColor,
+          getComputedStyle(panel.querySelector("[aria-pressed=true][data-period]")).borderBottomColor,
+          colour(".amc-day-observing i")];
+        if(day.querySelector(".amc-expanded-observing-slots i")) ratings.push(colour(".amc-expanded-observing-slots i"));
+        return {cloud,ratings,display:panel.querySelectorAll(".amc-reading b")[1].innerText};
+      },i);
+      assert.equal(new Set(link.ratings).size,1,JSON.stringify(link));
+      assert.equal(link.display,Math.round(link.cloud)+"%");
     }
     await click(night.locator('[data-period="0"]'));
     const refresh=page.waitForResponse(r=>r.url().includes('api.open-meteo.com/v1/forecast'));
@@ -81,7 +95,7 @@ try {
     const edit=active.locator(".amc-my-events");
     const dialog=page.locator(".amc-event-editor");
     await click(edit);
-    await dialog.locator("input").fill("PrivateTest <img src=bad>");
+    await dialog.locator("[name=eventTitle]").fill("PrivateTest <img src=bad>");
     await dialog.locator("textarea").fill("Sample reminder");
     await click(dialog.locator("[type=submit]"));
     await dialog.waitFor({state:"hidden"});
@@ -91,7 +105,7 @@ try {
     assert(!requests.some(u=>u.includes("PrivateTest")||u.endsWith("/bad")));
     await click(edit);
     await click(dialog.locator("[data-edit]"));
-    await dialog.locator("input").fill("Changed title");
+    await dialog.locator("[name=eventTitle]").fill("Changed title");
     await click(dialog.locator("[type=submit]"));
     await click(edit);
     assert.match(await dialog.innerText(),/Changed title/i);

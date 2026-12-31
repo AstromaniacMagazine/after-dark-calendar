@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.3.4 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.3.5 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,10 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.3.5 (31 December 2026)
+
+Location tabs have independent chart selections. My Events defaults to all tabs. Choosing a single location saves its coordinates rounded to 0.01° and a duplicate-site number with the event in this browser. Reopen that site to see it again. Camera suggestions use the chart’s local night samples, target elevation, time above 20° and Moon exposure. The cloud graph shows hourly cloud percentages. The highlighted interval and observing dashes use the same four-hour rating as Overall. The [December IMO observing guide](https://www.imo.net/2026/12/viewing-the-2027-quadrantid-meteor-shower/) updates the Quadrantid window. [NASA’s eclipse tables](https://eclipse.gsfc.nasa.gov/OH/OH2027.html) give the February contact times. [AstroPixels](https://www.astropixels.com/almanac/almanac21/almanac2027gmt.html) supplies twelve additional March–June 2027 events.
 
 ### Version 1.3.4 (31 December 2026)
 

@@ -104,7 +104,7 @@
     openMeteo: {
       label: "Open-Meteo Forecast API",
       url: "https://open-meteo.com/en/docs",
-      note: "The local 7-night forecast uses Open-Meteo hourly cloud cover, humidity, temperature, dew point, precipitation probability, wind speed and gusts, visibility, CAPE, WMO weather codes and location timezone. Transparency and seeing are planning estimates derived from these inputs, not dedicated astronomy forecast models. Overall uses Poor (<45), Average (45–63), Fair (64–77), Good (78–89), Excellent (90+), with additional cloud, precipitation, fog and wind limits. Excellent overall requires all four intervals to qualify. Missing data is neutral/unavailable. Calendar blocks use exactly the same interval ratings."
+      note: "The local 7-night forecast uses Open-Meteo hourly cloud cover, humidity, temperature, dew point, precipitation probability, wind speed and gusts, visibility, CAPE, WMO weather codes and location timezone. Transparency and seeing are planning estimates derived from these inputs, not dedicated astronomy forecast models. Overall uses Poor (<45), Average (45–63), Fair (64–77), Good (78–89), Excellent (90+), with additional cloud, precipitation, fog and wind limits. Each dash, graph selection and Overall tile uses one four-hour interval. Cloud is the mean of instantaneous hourly samples. Gusts and precipitation probability use the highest hourly value for the four hours ending within the window. Incomplete intervals have no rating."
     },
     openMeteoGeo: {
       label: "Open-Meteo Geocoding API",

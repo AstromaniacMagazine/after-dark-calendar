@@ -166,7 +166,7 @@
       {
         "type": "eclipse",
         "title": "Penumbral lunar eclipse",
-        "copy": "Greatest eclipse near 23:13 UTC. The Moon passes through Earth's faint penumbra, without entering the umbra; no red total eclipse occurs. Visibility depends on the local horizon.",
+        "copy": "Greatest eclipse near 23:13 UTC. The penumbral phase runs from 21:12 UTC on 20 February to 01:13 UTC on 21 February. Use the same exposure throughout to reveal the subtle shading.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
           "almanac2027",
