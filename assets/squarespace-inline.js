@@ -6,7 +6,7 @@
   if (!script || !host || host.dataset.amcLoaded === "true") return;
 
   const base = new URL("../", script.src).href;
-  const build = "1.3.3-20261229b";
+  const build = "1.3.4-20261231a";
   host.dataset.amcLoaded = "true";
   host.classList.add("amc-inline-host");
   host.style.position = "relative";
@@ -55,8 +55,8 @@
       isAccessibleForFree: true,
       inLanguage: "en-GB",
       publisher: { "@type": "Organization", name: "Astromaniac Magazine", url: "https://www.astromaniacmagazine.com/" },
-      dateModified: "2026-12-29",
-      featureList: ["Predictive search for Messier, NGC and IC objects", "Moon and two deep-sky target altitude curves", "Local astronomical darkness", "Hourly cloud charts and four observing windows per night", "Personal events saved in this browser", "Celestial events through 2027"],
+      dateModified: "2026-12-31",
+      featureList: ["Compare five observing locations", "Predictive search for Messier, NGC and IC objects", "Moon and two deep-sky target altitude curves", "Local astronomical darkness", "Hourly cloud charts and four observing windows per night", "Personal events saved in this browser", "Celestial events through 2027"],
       description: "Compare the Moon and up to two deep-sky targets on a local altitude chart. Plan astrophotography around moonlight, weather and celestial events through 2027."
     });
     document.head.appendChild(schema);
@@ -76,17 +76,24 @@
     <div class="amc-start-mark" role="status" style="position:absolute;inset:0 0 auto;height:min(55vh,420px);display:grid;place-items:center">
       <img src="${base}assets/after-dark-logo.png" alt="Loading After Dark Calendar" width="80" height="80" fetchpriority="high" style="width:80px;height:80px">
     </div>
-    <section style="visibility:hidden" class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.3" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
+    <section style="visibility:hidden" class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.4" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
       <div class="amc-print-brand" aria-hidden="true">
         <img class="amc-print-logo" src="${base}assets/after-dark-logo.png" alt="">
         <div><strong>After Dark Calendar</strong><span>by Astromaniac Magazine</span></div>
         <em data-month-label>Loading month…</em>
       </div>
 
+      <div class="amc-place-bar">
+        <div class="amc-place-strip" role="group" aria-label="Observing locations"></div>
+        <button type="button" data-place-add aria-label="Add location" title="Add location (up to five)">+</button>
+        <button type="button" data-tint-toggle aria-expanded="false" aria-controls="amc-accent" aria-label="Accent slider" title="Adjust background tint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+        <button class="amc-button secondary amc-icon-button" type="button" id="amc-theme-toggle" aria-label="Switch calendar theme" title="Switch calendar theme"></button>
+        <div class="amc-accent" id="amc-accent" inert><label for="amc-tint">Accent</label><input type="range" min="0" max="100" value="50" id="amc-tint"></div>
+      </div>
       <header class="amc-top">
         <div class="amc-brand-lockup">
           <img class="amc-brand-logo" src="${base}assets/after-dark-logo.png" alt="" width="56" height="56" loading="eager" decoding="async">
-          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.3">1.3.3</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
+          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.4">1.3.4</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
         </div>
 
         <div class="amc-month-strip">
@@ -103,7 +110,7 @@
             <button class="amc-button amc-location-button" type="button" id="amc-use-location" aria-label="Use current location" title="Use your device's current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle class="amc-location-dot" cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="amc-use-location-text">Use Current Location</span></button>
             <span class="amc-location-status" id="amc-location-label" aria-live="polite">Location not set</span>
           </div>
-          <button class="amc-button secondary amc-icon-button" type="button" id="amc-theme-toggle" aria-label="Switch calendar theme" title="Switch calendar theme"></button>
+
           <form class="amc-manual-location" id="amc-manual-location" aria-label="Set calendar location manually">
             <input class="amc-location-input" id="amc-location-input" type="search" autocomplete="off" inputmode="search" placeholder="City or lat/lon" aria-label="Enter your city or latitude and longitude" aria-controls="amc-location-results" aria-expanded="false">
             <button class="amc-button secondary" type="submit">Set</button>
@@ -141,17 +148,17 @@
           <summary><span>Sources and logs</span><span class="amc-summary-actions"><a class="amc-manual-link" href="https://www.astromaniacmagazine.com/articles/after-dark-calendar-an-all-in-one-astrophotography-planner" target="_blank" rel="noopener noreferrer">User manual</a><a class="amc-feedback-link" href="https://www.astromaniacmagazine.com/contact" target="_blank" rel="noopener noreferrer">Suggestions or feedback?</a></span></summary>
           <ul class="amc-source-list" id="amc-source-list"></ul>
           <div class="amc-version-panel">
-            <h3>Current version: 1.3.3</h3>
+            <h3>Current version: 1.3.4</h3>
             <ul class="amc-version-list">
+              <li><b>1.3.4:</b> Compare five observing locations, tune the frosted background and see what limits each forecast window.</li>
               <li><b>1.3.3:</b> Larger Moon and night timings, clearer target details, bottom-aligned events and a simpler introduction.</li>
               <li><b>1.3.2:</b> Major design overhaul with a new logo, clearer calendar and forecast layouts, compact forms and direct target removal.</li>
-              <li><b>1.3.1:</b> Explore hourly clouds in both directions, refresh conditions and manage personal events.</li>
             </ul>
             <section class="amc-privacy" aria-labelledby="amc-privacy-title">
               <h3 id="amc-privacy-title">Location and privacy</h3>
               <p>Location is optional. Save up to five places in this browser for 30 days only if you opt in; you can clear them at any time. Theme memory is optional too.</p>
               <label><input type="checkbox" id="amc-remember-locations"> Remember my last five locations for 30 days</label>
-              <label><input type="checkbox" id="amc-remember-theme"> Remember my colour theme</label>
+              <label><input type="checkbox" id="amc-remember-theme"> Remember my theme and accent settings</label>
               <button type="button" class="amc-button secondary" id="amc-clear-locations">Clear remembered locations</button>
               <span id="amc-privacy-status" role="status"></span>
               <details class="amc-privacy-more"><summary>Location, My Events and external services</summary>
