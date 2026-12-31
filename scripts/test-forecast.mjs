@@ -56,3 +56,21 @@ for(const [input,kind,rating] of [[{wind_speed_10m:48},'wind','poor'],[{visibili
  assert.equal(slot.kind,kind);
  assert.equal(api.observingRating(slot.observingScore).key,rating);
 }
+
+// Instant cloud samples at 16–19h pair with interval endpoints at 17–20h.
+const timing=fixture();
+timing.wind_gusts_10m[16]=72;
+timing.precipitation_probability[20]=80;
+const [first,second]=api.summariseWeather(timing)[0].segments;
+assert.equal(first.gusts,0);
+assert.equal(first.cloud,0);
+assert.equal(first.kind,"risk");
+assert.match(first.reason,/Precipitation/);
+assert.equal(second.precipitation,0);
+assert.equal(second.kind,"stars");
+const mixed=fixture();
+mixed.cloud_cover.splice(16,4,0,0,80,100);
+const windowSlot=api.summariseWeather(mixed)[0].segments[0];
+assert.equal(windowSlot.cloud,45);
+assert.equal(windowSlot.kind,"cloudOneStar");
+assert.equal(api.observingRating(windowSlot.observingScore).label,"Average");

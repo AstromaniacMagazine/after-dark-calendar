@@ -113,9 +113,9 @@ try {
   assert.equal(Number(await page.locator(".amc-day.is-mobile-active").getAttribute("data-day")), today, "Calendar did not open on Today");
   assert.equal(await page.locator("#amc-bottom-today").isDisabled(), true, "Lower Today control should be disabled on Today");
   assert.equal(await page.locator("#amc-use-location .amc-use-location-text").evaluate(element => getComputedStyle(element).display), "none", "Mobile current-location text was not replaced by an icon");
-  assert.match(await page.locator("#amc-location-label").innerText(), /London/i, "The determined location name is missing");
-  assert.notEqual(await page.locator("#amc-location-label").evaluate(element => getComputedStyle(element).display), "none", "The determined location box is hidden");
-  const rowTops = await page.locator("#amc-use-location, #amc-location-label, #amc-location-input, #amc-manual-location button").evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
+  assert.match(await page.locator(".amc-place.current [data-place]").innerText(), /London/i, "The determined location name is missing");
+  assert.notEqual(await page.locator(".amc-place.current [data-place]").evaluate(element => getComputedStyle(element).display), "none", "The determined location box is hidden");
+  const rowTops = await page.locator("#amc-use-location, #amc-location-input, #amc-manual-location button").evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
   assert.equal(new Set(rowTops).size, 1, "Mobile location controls are not on one row");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, "Calendar has horizontal page overflow");
   assert.equal(await page.locator("iframe").count(), 0, "The inline installation unexpectedly contains an iframe");
@@ -290,9 +290,9 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(180);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `Inline calendar overflows at ${width}px`);
-    const tops = await page.locator("#amc-use-location, #amc-location-label, #amc-location-input, #amc-manual-location button").evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
+    const tops = await page.locator("#amc-use-location, #amc-location-input, #amc-manual-location button").evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
     assert.equal(new Set(tops).size, 1, `Location controls do not stay on one row at ${width}px`);
-    const radii = await page.locator("#amc-use-location, #amc-location-label, #amc-location-input, #amc-manual-location button").evaluateAll(elements => elements.map(element => getComputedStyle(element).borderTopLeftRadius));
+    const radii = await page.locator("#amc-use-location, #amc-location-input, #amc-manual-location button").evaluateAll(elements => elements.map(element => getComputedStyle(element).borderTopLeftRadius));
     assert.equal(new Set(radii).size, 1, `Location controls do not share one corner radius at ${width}px`);
     const clearance = await page.evaluate(() => {
       const active = document.querySelector(".amc-day.is-mobile-active");

@@ -37,7 +37,7 @@ try{
   for(const day of [1,4,7,27,31]){
    const before=await boxes(page);
    await page.evaluate(day=>document.querySelector(`.amc-day[data-day="${day}"]`).click(),day);
-   await page.waitForTimeout(80);
+   await page.locator('.amc-day[aria-expanded="true"] .amc-expanded').first().evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
    const after=await boxes(page);
    for(const [id,rect] of Object.entries(before).filter(([id])=>id.startsWith('day')))for(const axis of ['x','y'])assert(Math.abs(rect[axis]-after[id][axis])<.3,`${width}px day ${day} moved ${id}.${axis}: ${rect[axis]} -> ${after[id][axis]}`);
    const flow=await page.locator('.amc-detail-body').evaluate(el=>{const summary=el.querySelector('.amc-detail-summary').getBoundingClientRect(),chart=el.querySelector('.amc-chart').getBoundingClientRect();return {gap:chart.top-summary.bottom,events:el.querySelectorAll('.amc-event').length,noEvents:!!el.querySelector('.amc-no-events')};});

@@ -2,7 +2,7 @@
 
 This repository contains the production website files for **After Dark Calendar by Astromaniac Magazine**.
 
-Version 1.3.3 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
+Version 1.3.4 is the current release. It follows the Version 1.0 data, astronomy, browser and mobile audit; see [the release audit](RELEASE_1_0_AUDIT.md) for the external-service licence caveat.
 
 ## Folder structure
 
@@ -39,6 +39,10 @@ For each version:
 8. Keep the Squarespace Code Block on the inline installation in `SQUARESPACE_EMBED.md`; do not restore the retired iframe bridge.
 
 ## Notes
+
+### Version 1.3.4 (31 December 2026)
+
+Five in-memory location tabs reuse fresh forecasts. Switching locations preserves the selected calendar date and targets. The optional theme preference stores an independent background tint per theme. Elevated glass surfaces support reduced motion. The forecast now explains limiting conditions and aligns hourly gust and precipitation intervals with the displayed local window. Test with node scripts/test-places.mjs PATH_TO_NODE_MODULES chrome while serving on port 4186.
 
 ### Version 1.3.3 (29 December 2026)
 

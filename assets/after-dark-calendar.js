@@ -219,10 +219,140 @@
 
   const personalKey = "amc-my-events-v1";
   let personalEvents = readPersonalEvents();
+  // Tabs live only in this page. The existing location-history preference
+  // controls whether the last location can be restored on a later visit.
+  const places = [{}];
+  let activePlace = places[0], placeRevision = 0, accentTimeout;
+  const accentKey = "amc-theme-tints";
+  const tints = {};
+  const placeStrip = root.querySelector(".amc-place-strip");
+  const addPlace = root.querySelector("[data-place-add]");
+  const accent = root.querySelector(".amc-accent");
+  const slider = root.querySelector("#amc-tint");
+
+  function renderPlaces(focus = false) {
+    if (!placeStrip) return;
+    if (state.hasLocation) Object.assign(activePlace, {
+      lat: state.lat, lon: state.lon, name: locationDisplay(), timeZone: state.timeZone, savedAt: state.locationSavedAt
+    });
+    const previous = document.activeElement;
+    const hadFocus = placeStrip.contains(previous);
+    placeStrip.innerHTML = places.map((place,i) => {
+      const name = escapeHtml(place.name?.replace(/^Manual location /,"") || "Location not set");
+      return `<div class="amc-place${place === activePlace ? ' current' : ''}">
+        <button type="button" data-place="${i}" aria-pressed="${place === activePlace}" title="${name}">${name}</button>
+        ${places.length > 1 ? `<button type="button" data-place-close="${i}" aria-label="Close ${name}">×</button>` : ""}
+      </div>`;
+    }).join("");
+    addPlace.disabled = places.length >= 5;
+    const selected = placeStrip.querySelector(".current");
+    if (focus || hadFocus) selected.firstElementChild.focus({preventScroll:true});
+    if (selected.offsetLeft < placeStrip.scrollLeft || selected.offsetLeft + selected.offsetWidth > placeStrip.scrollLeft + placeStrip.clientWidth)
+      placeStrip.scrollLeft = selected.offsetLeft - (placeStrip.clientWidth - selected.offsetWidth) / 2;
+    els.manualForm.querySelector("button").textContent = state.hasLocation ? "Change" : "Set";
+  }
+
+  function switchPlace(next) {
+    if (!next || next === activePlace) return;
+    closePicker?.();
+    clearTimeout(state.locationSearchTimer);
+    hideLocationResults();
+    clearTimeout(state.weatherTimer);
+    ++placeRevision;
+    ++state.weatherRequestId;
+    state.refreshing = false;
+    state.locationRequestId = (state.locationRequestId || 0) + 1;
+    els.manualInput.value = "";
+    els.manualForm.querySelector("button").disabled = els.useLocation.disabled = false;
+    activePlace = next;
+    state.targetObservationCache.clear();
+    Object.assign(state, {hasLocation:false, locationName:"", timeZone:browserTimeZone(), lat:0, lon:0,
+      sky:{}, night:{}, weather:[], weatherUpdatedAt:null, weatherState:"idle"});
+    if (next.name) {
+      primeSavedLocation(next);
+      state.weatherState = "loading";
+      recalculateLocationData();
+      if (next.forecast?.[0]?.dateKey === observingDateKey() && Date.now() - next.updated < weatherRefreshMs) {
+        Object.assign(state, {weather:next.forecast, weatherUpdatedAt:next.updated, weatherState:"ready"});
+        scheduleWeatherRefresh(weatherRefreshMs - (Date.now() - next.updated));
+      }
+      saveLocation();
+    } else {
+      root.classList.remove("has-location");
+      updateLocationLabel();
+    }
+    showLocationMessage(next.name || "Location not set", next.name ? "" : "Choose a city or use your current location.", false);
+    renderAll();
+    renderPlaces(true);
+    if (next.name && !state.weather.length) updateWeather(true);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      root.querySelector(".amc-layout")?.animate?.([{opacity:.65,translate:"0 3px"},{opacity:1,translate:"0 0"}],{duration:260,easing:"ease-out"});
+  }
+
+  function bindPlaces() {
+    renderPlaces();
+    addPlace.onclick = () => {
+      if (places.length >= 5) return;
+      const next = {};
+      places.push(next);
+      switchPlace(next);
+      els.manualInput.focus({preventScroll:true});
+    };
+    placeStrip.onclick = event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.hasAttribute("data-place")) return switchPlace(places[Number(button.dataset.place)]);
+      const index = Number(button.dataset.placeClose);
+      if (places.length <= 1 || !places[index]) return;
+      const [removed] = places.splice(index, 1);
+      if (removed === activePlace) switchPlace(places[Math.min(index,places.length-1)]);
+      else renderPlaces(true);
+    };
+    if (safeStorageGet(themePreferenceKey) === "yes") {
+      try {
+        const saved = JSON.parse(safeStorageGet(accentKey) || "{}");
+        for (const key of themeOrder) if (Number.isFinite(saved[key])) tints[key] = clamp(saved[key],0,100);
+      } catch { /* Invalid saved settings use the midpoint. */ }
+    }
+    root.querySelector("[data-tint-toggle]").onclick = () => showAccent(!accent.classList.contains("open"));
+    slider.oninput = () => {
+      tints[root.dataset.theme] = Number(slider.value);
+      setTint();
+      if (!slider.matches(":active")) showAccent(true);
+    };
+    slider.onchange = saveTints;
+    slider.addEventListener("pointerdown", () => clearTimeout(accentTimeout));
+    slider.addEventListener("pointerup", () => showAccent(true));
+    slider.addEventListener("pointercancel", () => showAccent(true));
+    slider.onkeydown = event => {
+      if (event.key === "Escape") showAccent(false);
+    };
+  }
+
+  function saveTints() {
+    if (safeStorageGet(themePreferenceKey) === "yes") safeStorageSet(accentKey,JSON.stringify(tints));
+  }
+
+  function setTint() {
+    slider.value = String(tints[root.dataset.theme] ?? 50);
+    root.style.setProperty("--tint-position", slider.value + "%");
+  }
+
+  function showAccent(open) {
+    clearTimeout(accentTimeout);
+    const toggle = root.querySelector("[data-tint-toggle]");
+    if (!open && document.activeElement === slider) toggle.focus({preventScroll:true});
+    toggle.setAttribute("aria-expanded",String(open));
+    accent.classList.toggle("open",open);
+    accent.inert = !open;
+    if (open) accentTimeout = setTimeout(() => showAccent(false),3000);
+  }
+
   boot();
 
   async function boot() {
     const embedded = isEmbeddedFrame() && root.dataset.inline !== "true";
+    bindPlaces();
     syncPrivacyControls();
     if (!remembersLocations()) { safeStorageRemove(locationKey); safeStorageRemove(historyKey); }
     else readLocationHistory();
@@ -292,9 +422,10 @@
       });
       if (event.target.closest("[data-refresh]")) {
         if (state.refreshing) return;
+        const place = activePlace;
         state.refreshing = true;
         root.querySelectorAll("[data-refresh]").forEach(el => { el.disabled = true; el.textContent = "…"; });
-        return updateWeather(true).finally(() => { state.refreshing = false; });
+        return updateWeather(true).finally(() => { if (place === activePlace) state.refreshing = false; });
       }
       const plot = event.target.closest(".amc-cloud-plot svg");
       if (plot) {
@@ -336,7 +467,9 @@
       } else {
         safeStorageRemove(themePreferenceKey);
         safeStorageRemove(themeKey);
+        safeStorageRemove(accentKey);
       }
+      saveTints();
     });
     els.clearLocations?.addEventListener("click", () => setLocationMemory(false));
     els.locationResults?.addEventListener("click", handleLocationResultClick);
@@ -2373,13 +2506,13 @@
         <button type="button" data-step="1" aria-label="Next forecast day">›</button>
       </span>
       <span class="amc-night-message" role="status"></span>
-      <span class="amc-periods">${night.segments.map((slot,i) => `<button type="button" data-period="${i}" aria-pressed="${i === state.period}" aria-label="${slot.label}, ${observingRating(slot.observingScore).label}" title="${slot.label} · ${observingRating(slot.observingScore).label}">
+      <span class="amc-periods">${night.segments.map((slot,i) => `<button type="button" data-period="${i}" aria-pressed="${i === state.period}" aria-label="${slot.label}, ${observingRating(slot.observingScore).label} ${slot.reason}" title="${slot.label} · ${observingRating(slot.observingScore).label} ${slot.reason}">
         ${Number.isFinite(slot.observingScore) ? weatherIcon(slot.kind) : "<b>—</b>"}<span>${slot.label.replaceAll(":00","").replace("-", "–")}h</span>
       </button>`).join("")}</span>
-      <span class="amc-cloud-title">Hourly cloud cover</span>
+      <span class="amc-cloud-title">Hourly cloud cover · 4-hour mean below</span>
       ${cloudGraph(night)}
       <span class="amc-conditions" aria-live="polite">${conditions(night)}</span>
-      <span class="amc-night-foot"><span>Estimates · Peak hourly rain or snow chance and gusts, lowest visibility.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg></button></span>
+      <span class="amc-night-foot"><span>Overall includes cloud, wind, visibility and precipitation. Seeing and transparency are estimates.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg></button></span>
     </span>`;
   }
 
@@ -2387,7 +2520,7 @@
     const samples = night.segments.flatMap(slot => slot.cloudHours);
     // Each point represents the start of an hour. Leave gaps for missing readings.
     const points = samples.map((value,i) => Number.isFinite(value) ? `${i * 20},${100 - value}` : null);
-    const line = points.map((xy,i) => xy ? (points[i-1] ? "L" : "M") + xy : "").join(" ");
+    const line = points.map((xy,i) => xy ? (points[i-1] ? "L" : "M") + xy : "").join(" ") + (points[15] ? " H320" : "");
     return `<span class="amc-cloud-plot" role="img" aria-label="Hourly cloud cover from 16:00 to 08:00. ${samples.map(v => Number.isFinite(v) ? v + "%" : "unavailable").join(", ")}">
       <span>100%<br>50%<br>0%</span>
       <svg viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
@@ -2418,9 +2551,10 @@
       ["Visibility", (slot.visibility/1000).toFixed(1) + " km", "M1 13h22M4 17h16M7 21h10M6 10a6 6 0 0 1 12 0"],
       ["Humidity", Math.round(slot.humidity) + "%", "M12 2Q-2 20 12 22Q26 20 12 2ZM9 15q0 3 3 3"]
     ];
-    return tiles.map(([name, value, path], i) => `<span class="amc-reading"${i === 0 ? ` style="--rating:${observingColour(rating.key)}"` : ""}>
+    const readings = tiles.map(([name, value, path], i) => `<span class="amc-reading"${i === 0 ? ` style="--rating:${observingColour(rating.key)}"` : ""}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
       <small>${name}</small><b>${available || !i ? value : "—"}</b></span>`).join("");
+    return readings + `<span class="amc-limit">${slot.reason || "Favourable observing conditions"}</span>`;
   }
 
   async function forecastAction(button) {
@@ -2467,7 +2601,7 @@
       const destination = els.detail.querySelector(".amc-night");
       destination?.querySelector(`[data-step="${step}"]`)?.focus({ preventScroll: true });
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        for (const element of [destination, els.grid.querySelector('.amc-day[aria-expanded="true"] .amc-expanded')]) {
+        for (const element of [destination]) {
           element?.animate?.([{ opacity: .4, translate: `${step*7}px 0` },{ opacity: 1, translate: "0 0" }], {duration: 230, easing: "ease-out"});
         }
       }
@@ -2494,16 +2628,20 @@
       showLocationMessage("Location blocked by embed", "The Squarespace iframe must include allow=\"geolocation\". Search for a city below until the embed is updated.", true);
       return;
     }
+    els.manualForm.querySelector("button").disabled = false;
     els.useLocation.disabled = true;
     setLocationActionText("Locating");
     showLocationMessage("Finding location", "Your browser may ask for location permission.", false);
+    const revision = ++placeRevision;
     navigator.geolocation.getCurrentPosition(
       position => {
+        if (revision !== placeRevision) return;
         applyCoordinates(position.coords.latitude, position.coords.longitude);
         els.useLocation.disabled = false;
         syncLocationActionLabel();
       },
       error => {
+        if (revision !== placeRevision) return;
         els.useLocation.disabled = false;
         syncLocationActionLabel();
         if (error?.code === error.PERMISSION_DENIED) {
@@ -2521,7 +2659,9 @@
   async function useManualLocation(event) {
     event.preventDefault();
     const query = els.manualInput.value.trim();
-    if (!query) return;
+    if (!query) { els.manualInput.focus(); showLocationHistory(); return; }
+    const revision = ++placeRevision;
+    els.useLocation.disabled = false;
     const submit = els.manualForm.querySelector("button");
     submit.disabled = true;
     submit.textContent = "Setting";
@@ -2533,6 +2673,7 @@
         applyCoordinates(parsed.lat, parsed.lon, { name: parsed.name, skipReverseGeocode: true });
       } else {
         const results = await geocodeLocationQuery(query);
+        if (revision !== placeRevision) return;
         if (results.length > 1) {
           state.locationMatches = results;
           renderLocationResults(results);
@@ -2545,10 +2686,13 @@
       els.manualInput.value = "";
       hideLocationResults();
     } catch {
+      if (revision !== placeRevision) return;
       showLocationMessage("Location not found", "Try a nearby city or latitude/longitude.", true);
     } finally {
-      submit.disabled = false;
-      submit.textContent = "Set";
+      if (revision === placeRevision) {
+        submit.disabled = false;
+        submit.textContent = state.hasLocation ? "Change" : "Set";
+      }
     }
   }
 
@@ -2560,8 +2704,9 @@
     state.hasLocation = true;
     state.lat = safeLat;
     state.lon = safeLon;
-    state.locationName = options.name || state.locationName || `${safeLat.toFixed(2)}, ${safeLon.toFixed(2)}`;
-    state.timeZone = cleanTimeZone(options.timeZone) || state.timeZone || browserTimeZone();
+    activePlace.forecast = null;
+    state.locationName = options.name || `${safeLat.toFixed(2)}, ${safeLon.toFixed(2)}`;
+    state.timeZone = cleanTimeZone(options.timeZone) || browserTimeZone();
     state.locationSavedAt = options.fromStorage ? Number(options.savedAt) : Date.now();
     root.classList.add("has-location");
     updateLocationLabel();
@@ -2611,7 +2756,7 @@
     const now = Date.now();
     if (!force && (state.weatherState === "loading" || (state.weatherUpdatedAt && now - state.weatherUpdatedAt.getTime() < weatherRefreshMs && state.weather[0]?.dateKey === observingDateKey()))) return;
     const requestId = ++state.weatherRequestId;
-    if (!state.weather.length) {
+    if (!state.weather.length && state.weatherState !== "loading") {
       state.weatherState = "loading";
       refreshLivePanels();
     }
@@ -2632,7 +2777,9 @@
       state.timeZone = nextTimeZone;
       state.weather = summariseWeather(payload.hourly || {});
       state.weatherState = "ready";
+      if (!state.weather.length) throw Error("No forecast hours");
       state.weatherUpdatedAt = new Date();
+      Object.assign(activePlace, {timeZone:state.timeZone,forecast:state.weather,updated:state.weatherUpdatedAt});
       saveLocation();
       if (timeZoneChanged) recalculateLocationData();
       if (closePicker) pendingWeatherRender = true;
@@ -2644,6 +2791,7 @@
       scheduleWeatherRefresh();
     } catch {
       if (requestId !== state.weatherRequestId) return;
+      activePlace.forecast = null;
       state.weatherState = "error";
       state.weather = [];
       state.weatherUpdatedAt = null;
@@ -2654,6 +2802,8 @@
   }
 
   function summariseWeather(hourly) {
+    // Open-Meteo gusts and rain chance describe the hour ENDING at the
+    // timestamp. Index those at the next boundary; clouds are instantaneous.
     const rows = (hourly.time || []).map((time, index) => ({
       time,
       date: time.slice(0, 10),
@@ -2662,9 +2812,9 @@
       temperature: numberAt(hourly.temperature_2m, index),
       humidity: numberAt(hourly.relative_humidity_2m, index),
       dewPoint: numberAt(hourly.dew_point_2m, index),
-      precipitation: numberAt(hourly.precipitation_probability, index),
+      precipitation: numberAt(hourly.precipitation_probability, index + 1),
       wind: numberAt(hourly.wind_speed_10m, index),
-      gusts: numberAt(hourly.wind_gusts_10m, index),
+      gusts: numberAt(hourly.wind_gusts_10m, index + 1),
       visibility: numberAt(hourly.visibility, index),
       cape: numberAt(hourly.cape, index),
       code: numberAt(hourly.weather_code, index)
@@ -2710,7 +2860,7 @@
     const readings = hours.map(hour => byKey.get(`${dateKey}T${String(hour).padStart(2, "0")}:00`));
     const samples = readings.filter(Boolean);
     const cloudHours = readings.map(sample => sample?.cloud ?? null);
-    const cloud = avg(samples.map(sample => sample.cloud));
+    const cloud = Math.round(avg(cloudHours));
     const temperature = avg(samples.map(sample => sample.temperature));
     const humidity = avg(samples.map(sample => sample.humidity));
     const dewPoint = avg(samples.map(sample => sample.dewPoint));
@@ -2729,7 +2879,9 @@
     // Missing hours must not be interpreted as clear, dry weather.
     const complete = samples.length === hours.length && samples.every(sample =>
       [sample.cloud, sample.temperature, sample.humidity, sample.dewPoint, sample.precipitation,
-       sample.wind, sample.gusts, sample.visibility, sample.cape, sample.code].every(Number.isFinite));
+       sample.wind, sample.gusts, sample.visibility, sample.cape, sample.code].every(Number.isFinite) &&
+      [sample.cloud,sample.precipitation,sample.humidity].every(v => v >= 0 && v <= 100) &&
+      sample.wind >= 0 && sample.gusts >= 0 && sample.visibility >= 0);
     let observingScore = complete ? clamp(transparency * .68 + seeing * .22 + (100 - precipitation) * .1 - Math.max(0, weatherCodeSeverity(code) - 2) * 3, 0, 100) : null;
     // Hard limits prevent favourable averages hiding cloud, rain, fog or strong wind.
     if (complete) {
@@ -2738,7 +2890,25 @@
       else if (cloud > 20 || precipitation >= 15 || wind >= 15 || gusts >= 25 || humidity >= 90) observingScore = Math.min(observingScore, 77);
       else if (cloud > 10 || precipitation > 5 || humidity > 80 || visibility < 15000) observingScore = Math.min(observingScore, 89);
     }
-    return { label, cloudHours, cloud, temperature, humidity, dewPoint, precipitation, wind, gusts, visibility, cape, code, transparency, seeing, observingScore, kind: slotIcon(code,cloud,precipitation,wind,gusts,visibility,observingScore) };
+    const kind = slotIcon(code,cloud,precipitation,wind,gusts,visibility,observingScore);
+    const limits = [];
+    if (complete) {
+      if (code >= 45) limits.push(({storm:"Thunderstorms",rain:"Rain or drizzle",snow:"Snow",showers:"Showers",fog:"Fog"})[kind] || "Adverse weather");
+      if (cloud >= 60) limits.push("Heavy cloud");
+      if (visibility < 1000 && !limits.includes("Fog")) limits.push("Low visibility");
+      if (wind >= 40 || gusts >= 60) limits.push(gusts >= 60 ? "Strong gusts" : "Strong wind");
+      if (precipitation >= 60 && code < 45) limits.push("Precipitation risk");
+      if (!limits.length && observingScore < 78) {
+        if (cloud > 20) limits.push("Cloud cover");
+        if (visibility < 5000) limits.push("Reduced visibility");
+        if (wind >= 15 || gusts >= 25) limits.push("Wind or gusts");
+        if (precipitation >= 15) limits.push("Precipitation risk");
+        if (humidity >= 90) limits.push("High humidity");
+        if (!limits.length) limits.push(seeing < transparency ? "Unsteady air" : "Low transparency");
+      }
+    }
+    const reason = complete ? limits.join(" · ") : "Incomplete hourly data";
+    return { label, cloudHours, cloud, temperature, humidity, dewPoint, precipitation, wind, gusts, visibility, cape, code, transparency, seeing, observingScore, kind, reason };
   }
 
   function calculateDailySky(day) {
@@ -2874,8 +3044,23 @@
   function updateDayExpansion(button, expanded) {
     const day = Number(button?.dataset.day);
     if (!button || !validDay(day)) return;
-    button.setAttribute("aria-expanded", String(expanded));
     const panel = button.querySelector(".amc-expanded");
+    const motion = panel?.animate && !isMobileCarousel() && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!expanded && motion && panel?.offsetWidth) {
+      // Animate a non-interactive copy while restoring the actual grid immediately.
+      const bounds = panel.getBoundingClientRect(), grid = els.grid.getBoundingClientRect();
+      const ghost = panel.cloneNode(true);
+      ghost.className = "amc-leaving";
+      ghost.querySelector(".amc-cell-mobile-extra")?.remove();
+      ghost.inert = true;
+      ghost.setAttribute("aria-hidden","true");
+      ghost.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      Object.assign(ghost.style,{left:(bounds.left-grid.left)+"px",top:(bounds.top-grid.top)+"px",width:bounds.width+"px",height:bounds.height+"px",bottom:"auto"});
+      els.grid.appendChild(ghost);
+      const exit = ghost.animate([{opacity:1,scale:1},{opacity:0,scale:.94}],{duration:170,easing:"ease-in"});
+      exit.onfinish = exit.oncancel = () => ghost.remove();
+    }
+    button.setAttribute("aria-expanded", String(expanded));
     if (!panel) return;
     if (!expanded) {
       panel.innerHTML = "";
@@ -2886,6 +3071,7 @@
     const events = dayEvents(day);
     panel.innerHTML = expandedDay(day, weekdays[date.getUTCDay()], moonForDay(day), events, primaryEvent(events));
     positionExpandedDay(button);
+    if (motion) panel.animate([{opacity:.35,scale:.95},{opacity:1,scale:1}],{duration:235,easing:"cubic-bezier(.2,.8,.2,1)"});
   }
 
   function positionExpandedDay(button) {
@@ -3108,6 +3294,8 @@
     if (!option) return;
     const result = state.locationMatches[Number(option.dataset.locationIndex)];
     if (!result) return;
+    ++placeRevision;
+    els.useLocation.disabled = els.manualForm.querySelector("button").disabled = false;
     applyCoordinates(result.lat, result.lon, { name: result.name, timeZone: result.timeZone, skipReverseGeocode: true });
     els.manualInput.value = "";
     hideLocationResults();
@@ -3192,7 +3380,8 @@
   }
 
   function updateLocationLabel() {
-    els.locationLabel.innerHTML = locationPill(locationDisplay());
+    els.locationLabel.textContent = locationDisplay();
+    renderPlaces();
     syncLocationActionLabel();
   }
 
@@ -3294,6 +3483,8 @@
     const labels = { light: "Light", dark: "Night", red: "Observatory Red", teal: "Royal Teal" };
     const icons = { light: "themeMoon", dark: "themeRed", red: "themeSun", teal: "themeTeal" };
     root.dataset.theme = safeTheme;
+    setTint();
+    if (persist) showAccent(true);
     if (root.dataset.inline === "true" && root.parentElement?.classList.contains("amc-inline-host")) {
       const pageBackground = { light: "#D4D4CF", dark: "#211F20", red: "#120606", teal: "#0A2022" }[safeTheme];
       const host = root.parentElement;
@@ -4209,7 +4400,10 @@
     if (visibility < 1000) return "fog";
     if (wind >= 40 || gusts >= 60) return "wind";
     if (risk >= 60) return "risk";
-    if (cloud <= 10 && score < 64) return "caution";
+    if (visibility < 5000 && cloud <= 20) return "caution";
+    if ((wind >= 25 || gusts >= 40) && cloud <= 20) return "wind";
+    if (risk >= 30 && cloud <= 20) return "risk";
+    if (cloud <= 10 && score < 78) return "caution";
     return weatherKind(code,cloud);
   }
 

@@ -1,4 +1,4 @@
-// Audited 2026-12-28. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-31. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -82,6 +82,16 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "moon",
+        "title": "Moon at apogee",
+        "copy": "At 08:10 UTC the Moon is roughly 406,610 km from Earth’s centre. New Moon follows later today, so plan a dark-sky session instead of lunar imaging.",
+        "fact": "UTC prediction. Check the local horizon and timing for your observing site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": null
       }
     ],
     "15": [
@@ -114,6 +124,16 @@
         "title": "Moon at perigee",
         "copy": "The Moon reaches a distance of about 357,285 km from Earth’s centre at 21:49 UTC, less than a day before full Moon. Try a matched focal-length comparison with a more distant full Moon.",
         "fact": "Geocentric prediction. Check visibility and timing from your location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      },
+      {
+        "type": "sky",
+        "title": "Pollux beside the Moon",
+        "copy": "Pollux passes 4.4° north of the Moon around 23:18 UTC. Try a field wider than 6° and bracket exposures to control the near-full Moon’s glare.",
+        "fact": "UTC prediction. Check the local horizon and timing for your observing site.",
         "sourceIds": [
           "almanac2027"
         ],
@@ -218,7 +238,7 @@
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 28 December 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 31 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",

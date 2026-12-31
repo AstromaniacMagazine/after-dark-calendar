@@ -1,4 +1,4 @@
-// Audited 2026-12-28. See 2027-audit.json for source records and prediction limits.
+// Audited 2026-12-31. See 2027-audit.json for source records and prediction limits.
 (() => {
   "use strict";
   const shared = window.AMC_SHARED;
@@ -71,6 +71,16 @@
           "imo2027"
         ],
         "mediaKey": "meteor"
+      },
+      {
+        "type": "occultation",
+        "title": "Moon near Mercury",
+        "copy": "Mercury passes 0.4° north of the Moon around 03:36 UTC. The Moon hides the planet from some locations. Check local visibility and only observe after sunset.",
+        "fact": "UTC prediction. Check the local horizon and timing for your observing site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "11": [
@@ -123,12 +133,22 @@
       {
         "type": "opposition",
         "title": "Mars at Opposition",
-        "copy": "Around 15:00 UTC, Mars is opposite the Sun in Earth's sky. A favourable annual observing geometry; altitude and visibility still depend on latitude, horizon and weather.",
+        "copy": "Around 15:00 UTC, Mars reaches opposition. Look towards Leo and image the planet near its highest point for the shortest view through Earth’s atmosphere.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
           "almanac2027"
         ],
         "mediaKey": "planets"
+      },
+      {
+        "type": "moon",
+        "title": "Moon at perigee",
+        "copy": "At 07:30 UTC the Moon is about 361,015 km from Earth’s centre. Its bright disk will be close to full for the following night’s penumbral eclipse.",
+        "fact": "UTC prediction. Check the local horizon and timing for your observing site.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": null
       }
     ],
     "20": [
@@ -248,7 +268,7 @@
   "almanac2027": {
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
-    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 28 December 2026."
+    "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 31 December 2026."
   },
   "imo2027": {
     "label": "International Meteor Organization 2027 Meteor Shower Calendar",
