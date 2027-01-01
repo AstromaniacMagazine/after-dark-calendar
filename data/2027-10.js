@@ -121,6 +121,18 @@
         "mediaKey": "meteor"
       }
     ],
+    "26": [
+      {
+        "type": "sky",
+        "title": "Jupiter near the Moon",
+        "copy": "Jupiter passes 4.9° north of the Moon around 09:33 UTC. Leave extra space in the frame for the Moon’s motion.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "29": [
       {
         "type": "moon",

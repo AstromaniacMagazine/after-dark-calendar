@@ -143,6 +143,16 @@
           "almanac2027"
         ],
         "mediaKey": "planets"
+      },
+      {
+        "type": "sky",
+        "title": "Jupiter near the Moon",
+        "copy": "Jupiter passes 4.2° north of the waning Moon around 15:39 UTC. Check their altitude before local sunrise.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "30": [

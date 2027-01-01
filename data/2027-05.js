@@ -96,6 +96,16 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "sky",
+        "title": "Mars and Regulus near the Moon",
+        "copy": "Regulus passes 1.9° north of the Moon around 18:57 UTC, followed by Mars 3.3° north at 19:34 UTC. Try to fit all three in a wide field.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "14": [

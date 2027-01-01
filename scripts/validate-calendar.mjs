@@ -215,6 +215,7 @@ if (december) {
   if (!eventTitles("2026-12", 21).includes("December solstice")) fail("The December solstice must be listed on 2026-12-21.");
 }
 
+if (!eventTitles("2027-01", 23).includes("Comet Encke after sunset")) fail("The January Encke observing window is missing.");
 if (!eventTitles("2027-01", 24).includes("Moon near Jupiter and Regulus")) fail("The 2027-01-24 Moon-Jupiter pairing is missing.");
 if (!eventTitles("2027-02", 14).includes("Moon near the Pleiades")) fail("The 2027-02-14 Moon-Pleiades pairing is missing.");
 if (!eventTitles("2027-02", 22).includes("Mars near Regulus")) fail("The 2027-02-22 Mars-Regulus pairing is missing.");

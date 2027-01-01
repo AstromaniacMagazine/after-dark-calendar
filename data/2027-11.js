@@ -119,6 +119,16 @@
           "usnoPhases2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "sky",
+        "title": "Regulus near the Moon",
+        "copy": "Regulus passes 2.9° north of the Moon around 04:52 UTC. A second, longer exposure can bring out the surrounding stars in Leo.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "25": [

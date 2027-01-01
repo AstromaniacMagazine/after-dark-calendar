@@ -223,7 +223,8 @@
   // controls whether the last location can be restored on a later visit.
   const places = [{}];
   let activePlace = places[0], placeRevision = 0, accentTimeout;
-  const accentKey = "amc-theme-tints";
+  // The new neutral midpoints replace the blue-biased 1.3.5 scales.
+  const accentKey = "amc-theme-tints-v2";
   const tints = {};
   const placeStrip = root.querySelector(".amc-place-strip");
   const addPlace = root.querySelector("[data-place-add]");
@@ -312,6 +313,7 @@
   }
 
   function bindPlaces() {
+    safeStorageRemove("amc-theme-tints");
     renderPlaces();
     if (window.ResizeObserver) new ResizeObserver(revealPlace).observe(placeStrip);
     for (const type of ["pointerdown","touchstart","wheel","keydown"]) {
@@ -2555,7 +2557,7 @@
     const bands = timeline.bands.map(band => {
       const x = chart.x + (band.startHour / chartDurationHours) * chart.width;
       const width = ((band.endHour - band.startHour) / chartDurationHours) * chart.width;
-      return `<rect x="${x}" y="${chart.y}" width="${Math.max(.5, width)}" height="${chart.height}" fill="${darknessColour(band.state)}"/>`;
+      return `<rect x="${x}" y="${chart.y}" width="${Math.max(.5, width)}" height="${chart.height}" data-light="${band.state}" fill="${darknessColour(band.state)}"/>`;
     }).join("");
     const bandLabels = timeline.bands.map(band => {
       const width = ((band.endHour - band.startHour) / chartDurationHours) * chart.width;
@@ -2633,7 +2635,7 @@
       <span class="amc-cloud-title">Hourly cloud cover · 4-hour mean below</span>
       ${cloudGraph(night)}
       <span class="amc-conditions" aria-live="polite">${conditions(night)}</span>
-      <span class="amc-night-foot"><span>Dashes show Overall for each 4h window, including cloud, wind, visibility and precipitation. Seeing and transparency are estimates.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg></button></span>
+      <span class="amc-night-foot"><span>Dashes show each 4h rating. Seeing and transparency are estimates.</span>${weatherUpdatedLine()}<button type="button" data-refresh aria-label="Refresh weather" title="Refresh weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg></button></span>
     </span>`;
   }
 
@@ -3610,11 +3612,19 @@
     const nextTheme = themeOrder[(themeOrder.indexOf(safeTheme) + 1) % themeOrder.length];
     const labels = { light: "Light", dark: "Night", red: "Observatory Red", teal: "Royal Teal" };
     const icons = { light: "themeSun", dark: "themeMoon", red: "themeRed", teal: "themeTeal" };
+    if (safeTheme === "red" && !root.querySelector("#amc-red-image")) {
+      // Map image luminance into a single red channel without filtering the layout
+      // or turning the calendar into a containing block for dialogs and sticky UI.
+      root.insertAdjacentHTML("beforeend", '<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="amc-red-image" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".16 .55 .06 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs></svg>');
+    }
     root.dataset.theme = safeTheme;
     setTint();
     if (persist) showAccent(true);
+    if (document.body?.classList.contains("amc-standalone-body")) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+    }
     if (root.dataset.inline === "true" && root.parentElement?.classList.contains("amc-inline-host")) {
-      const pageBackground = { light: "#D4D4CF", dark: "#211F20", red: "#120606", teal: "#0A2022" }[safeTheme];
+      const pageBackground = { light: "#D4D4CF", dark: "#090B0F", red: "#070101", teal: "#0A2022" }[safeTheme];
       const host = root.parentElement;
       host.dataset.theme = safeTheme;
       for (const element of [host, host.closest(".sqs-block-content"), host.closest(".sqs-block-code")]) {
@@ -3665,8 +3675,8 @@
       <label>Event title<input name="eventTitle" maxlength="80" required autocomplete="off" placeholder="Add an event"></label>
       <label>Notes (optional)<textarea name="notes" maxlength="240" rows="2"></textarea></label>
       <label class="amc-scope"><input type="checkbox" name="allPlaces" checked ${state.hasLocation ? "" : "disabled"}>Show in all location tabs</label>
-      <small>${state.hasLocation ? "Uncheck to save this event with this tab’s coordinates (rounded to 0.01°)." : "Set a location to limit events to one tab."}</small>
-      <small>Saved only in this browser on this site. Anyone using this browser can see your events. Clearing site data removes them.</small>
+      <small>${state.hasLocation ? "Uncheck for this tab only. Saves coordinates to 0.01°." : "Set a location for single-tab events."}</small>
+      <small>Visible to anyone using this browser. Clearing site data deletes events.</small>
       <span role="status"></span>
       <footer><button type="button" hidden data-delete>Delete</button><button type="button" data-cancel>Cancel</button><button type="submit">Save</button></footer>
     </form>`;

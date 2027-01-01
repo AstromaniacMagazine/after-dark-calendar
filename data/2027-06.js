@@ -62,6 +62,16 @@
           "almanac2027"
         ],
         "mediaKey": "planets"
+      },
+      {
+        "type": "sky",
+        "title": "Regulus near the Moon",
+        "copy": "Regulus passes 2.2° north of the Moon around 01:01 UTC. The pairing precedes the wider pass of Mars later on this UTC date.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "11": [

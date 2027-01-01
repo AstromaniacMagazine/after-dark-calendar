@@ -40,6 +40,18 @@
         "mediaKey": null
       }
     ],
+    "7": [
+      {
+        "type": "sky",
+        "title": "Saturn at solar conjunction",
+        "copy": "Saturn is in the Sun’s direction around 17:00 UTC and out of view. Leave it off tonight’s imaging list.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "10": [
       {
         "type": "sky",
