@@ -176,8 +176,8 @@
       },
       {
         "type": "sky",
-        "title": "Moon near Jupiter",
-        "copy": "Jupiter passes 1.2° north of the Moon around 05:46 UTC. The bright Moon can wash out Jupiter’s satellites. Expose separately for the planet and the lunar disc.",
+        "title": "Jupiter and Regulus near the Moon",
+        "copy": "Jupiter passes 1.2° north of the Moon around 05:46 UTC. Regulus follows 1.5° north at 20:33 UTC, before the penumbral eclipse.",
         "fact": "Earth-centred prediction. Local separation, timing and visibility vary.",
         "sourceIds": [
           "almanac2027"

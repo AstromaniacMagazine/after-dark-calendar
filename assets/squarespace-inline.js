@@ -6,10 +6,18 @@
   if (!script || !host || host.dataset.amcLoaded === "true") return;
 
   const base = new URL("../", script.src).href;
-  const build = "1.3.5-20261231b";
+  const build = "1.3.6-20270101a";
   host.dataset.amcLoaded = "true";
   host.classList.add("amc-inline-host");
   host.style.position = "relative";
+  // Keep the loading frame dim when the user enabled theme memory.
+  try {
+    const theme = localStorage.getItem("amc-remember-theme") === "yes" && localStorage.getItem("amc-sky-calendar-theme");
+    if (["dark","red","teal"].includes(theme)) {
+      host.dataset.theme = theme;
+      host.style.backgroundColor = {dark:"#090B0F",red:"#070101",teal:"#0A2022"}[theme];
+    }
+  } catch { /* Storage is optional. */ }
   const font = document.createElement("link");
   font.rel = "preload";
   font.as = "font";
@@ -55,7 +63,7 @@
       isAccessibleForFree: true,
       inLanguage: "en-GB",
       publisher: { "@type": "Organization", name: "Astromaniac Magazine", url: "https://www.astromaniacmagazine.com/" },
-      dateModified: "2026-12-31",
+      dateModified: "2027-01-01",
       featureList: ["Compare five observing locations", "Predictive search for Messier, NGC and IC objects", "Moon and two deep-sky target altitude curves", "Local astronomical darkness", "Hourly cloud charts and four observing windows per night", "Personal events saved in this browser", "Celestial events through 2027"],
       description: "Compare the Moon and up to two deep-sky targets on a local altitude chart. Plan astrophotography around moonlight, weather and celestial events through 2027."
     });
@@ -76,7 +84,7 @@
     <div class="amc-start-mark" role="status" style="position:absolute;inset:0 0 auto;height:min(55vh,420px);display:grid;place-items:center">
       <img src="${base}assets/after-dark-logo.png" alt="Loading After Dark Calendar" width="80" height="80" fetchpriority="high" style="width:80px;height:80px">
     </div>
-    <section style="visibility:hidden" class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="light" data-version="1.3.5" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
+    <section style="visibility:hidden" class="amc-sky-calendar" id="amc-after-dark-calendar" data-theme="${host.dataset.theme || "light"}" data-version="1.3.6" data-asset-version="${build}" data-asset-base="${base}" data-inline="true" aria-labelledby="amc-title">
       <div class="amc-print-brand" aria-hidden="true">
         <img class="amc-print-logo" src="${base}assets/after-dark-logo.png" alt="">
         <div><strong>After Dark Calendar</strong><span>by Astromaniac Magazine</span></div>
@@ -93,7 +101,7 @@
       <header class="amc-top">
         <div class="amc-brand-lockup">
           <img class="amc-brand-logo" src="${base}assets/after-dark-logo.png" alt="" width="56" height="56" loading="eager" decoding="async">
-          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.5">1.3.5</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
+          <h1 class="amc-title" id="amc-title"><span class="amc-title-line"><span>After Dark Calendar</span><small class="amc-version-badge" aria-label="Current version 1.3.6">1.3.6</small></span><span class="amc-byline">by Astromaniac Magazine</span></h1>
         </div>
 
         <div class="amc-month-strip">
@@ -148,11 +156,11 @@
           <summary><span>Sources and logs</span><span class="amc-summary-actions"><a class="amc-manual-link" href="https://www.astromaniacmagazine.com/articles/after-dark-calendar-an-all-in-one-astrophotography-planner" target="_blank" rel="noopener noreferrer">User manual</a><a class="amc-feedback-link" href="https://www.astromaniacmagazine.com/contact" target="_blank" rel="noopener noreferrer">Suggestions or feedback?</a></span></summary>
           <ul class="amc-source-list" id="amc-source-list"></ul>
           <div class="amc-version-panel">
-            <h3>Current version: 1.3.5</h3>
+            <h3>Current version: 1.3.6</h3>
             <ul class="amc-version-list">
+              <li><b>1.3.6:</b> Darker night themes, a warm-to-cool Light setting, shorter guidance and updated 2027 observing notes.</li>
               <li><b>1.3.5:</b> Plan targets and events by location, compare four-hour observing conditions and fine-tune the glass themes.</li>
               <li><b>1.3.4:</b> Compare five observing locations, tune the frosted background and see what limits each forecast window.</li>
-              <li><b>1.3.3:</b> Larger Moon and night timings, clearer target details, bottom-aligned events and a simpler introduction.</li>
             </ul>
             <section class="amc-privacy" aria-labelledby="amc-privacy-title">
               <h3 id="amc-privacy-title">Location and privacy</h3>
@@ -169,8 +177,8 @@
             </section>
             <p class="amc-catalogue-credit">Target search uses <a href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noopener noreferrer">OpenNGC by Mattia Verga and contributors</a>. Adapted catalogue under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · <a href="https://github.com/AstromaniacMagazine/after-dark-calendar/blob/main/data/OPENGNC.md" target="_blank" rel="noopener noreferrer">Sources and changes</a>. Star identifiers from <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener noreferrer">HYG 4.1</a> (CC BY-SA 4.0). Extended searches fetch the <a href="https://github.com/Stellarium/stellarium/tree/9ca023a97f344975e1faa96f91b20a4c18a7c02b/nebulae/default" target="_blank" rel="noopener noreferrer">Stellarium catalogue</a> from GitHub, which receives your IP address. Searches run in your browser. Additional positions from <a href="https://github.com/astronexus/HYG-Database/tree/main/misc" target="_blank" rel="noopener noreferrer">AstroNexus DSO</a>, adapted under <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.5</a>.</p>
             <section class="amc-about" aria-labelledby="amc-about-title">
-              <h2 id="amc-about-title">2026–2027 night-sky calendar and astrophotography planner</h2>
-              <p>Explore deep-sky objects, Moon phases, meteor showers, eclipses and planetary events month by month. Find over 200,000 targets by name or catalogue ID, or plot your own J2000 coordinates. Compare up to five locations, each with its own Moon chart and two optional targets. Local curves run from 16:00 to 08:00 and assume a level horizon. Camera suggestions favour time above 20°, darkness and suitable moonlight. Event dates follow the stated UTC predictions and may fall on a different local day. The seven-night graph shows hourly cloud cover. The cloud tile averages four hours. Dashes and Overall rate that window including wind, visibility and precipitation. Even clear skies can be poor for imaging. Seeing and transparency are estimates.<br><b>Disclaimer and copyright:</b> © 2026–2027 Astromaniac Magazine. After Dark Calendar's original text, design and compiled content are protected by copyright; unauthorised copying, redistribution, adaptation or commercial reuse is prohibited except where permitted by law. Where limited use is legally permitted, give clear credit and link to this page. Third-party imagery and data remain subject to their owners' terms. Astronomy, weather and launch information can change, so verify critical plans with the cited sources. Dates three months or more ahead may be incomplete. We update them as new predictions become available.</p>
+              <h2 id="amc-about-title">2027 night-sky calendar and astrophotography planner</h2>
+              <p>Explore deep-sky objects, Moon phases, meteor showers, eclipses and planetary events month by month. Find over 200,000 targets by name or catalogue ID, or plot your own J2000 coordinates. Compare up to five locations, each with its own Moon chart and two optional targets. Local curves run from 16:00 to 08:00 and assume a level horizon. Camera suggestions favour time above 20°, darkness and suitable moonlight. Event dates follow the stated UTC predictions and may fall on a different local day. The seven-night graph shows hourly cloud cover. The cloud tile averages four hours. Dashes and Overall rate that window including wind, visibility and precipitation. Even clear skies can be poor for imaging. Observatory Red reduces bright colours in the calendar. Dim the screen as well. Seeing and transparency are estimates.<br><b>Disclaimer and copyright:</b> Reviewed 1 January 2027. © 2027 Astromaniac Magazine. After Dark Calendar's original text, design and compiled content are protected by copyright; unauthorised copying, redistribution, adaptation or commercial reuse is prohibited except where permitted by law. Where limited use is legally permitted, give clear credit and link to this page. Third-party imagery and data remain subject to their owners' terms. Astronomy, weather and launch information can change, so verify critical plans with the cited sources. Dates three months or more ahead may be incomplete. We update them as new predictions become available.</p>
             </section>
           </div>
         </details>

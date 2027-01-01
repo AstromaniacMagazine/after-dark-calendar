@@ -42,10 +42,11 @@
       {
         "type": "sky",
         "title": "Venus at greatest western elongation",
-        "copy": "Around 19:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
+        "copy": "Look for Venus near the crescent Moon before sunrise. It reaches greatest western elongation, about 47° from the Sun, around 19:00 UTC.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
-          "almanac2027"
+          "almanac2027",
+          "nasaJanuary2027"
         ],
         "mediaKey": "planets"
       }
@@ -57,7 +58,8 @@
         "copy": "Peak estimates span 03:30–05:45 UTC. Europe and northern Africa are well placed. Look before dawn under dark skies. The waning crescent should cause little interference.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
-          "imo2027", "imoQuadrantids"
+          "imo2027",
+          "imoQuadrantids"
         ],
         "mediaKey": "meteor"
       },
@@ -144,11 +146,24 @@
       {
         "type": "moon",
         "title": "Wolf Moon (Full Moon)",
-        "copy": "Full Moon occurs at 12:17 UTC. Bright moonlight limits faint deep-sky work. Traditional names vary between cultures.",
+        "copy": "Full Moon occurs at 12:17 UTC. This is the closest full Moon of 2027. Look for the foreshortened craters Kircher and Schomberger near the southern limb.",
         "fact": "Times and dates are UTC; local visibility depends on your location.",
         "sourceIds": [
           "usnoPhases2027",
-          "fullMoonNames"
+          "fullMoonNames",
+          "nasaJanuary2027"
+        ],
+        "mediaKey": null
+      }
+    ],
+    "23": [
+      {
+        "type": "sky",
+        "title": "Comet Encke after sunset",
+        "copy": "On 23–25 January, northern observers can try for 2P/Encke low in the west after sunset. Use a telescope and check its position for each evening.",
+        "fact": "Brightness is uncertain. Wait until the Sun is below the horizon.",
+        "sourceIds": [
+          "nasaJanuary2027"
         ],
         "mediaKey": null
       }
@@ -224,7 +239,7 @@
     {
       "day": 3,
       "title": "Venus at greatest western elongation",
-      "text": "Around 19:00 UTC, the planet reaches its greatest angular separation from the Sun for this apparition. Look in the morning twilight; visibility depends on latitude and horizon.",
+      "text": "Look for Venus near the crescent Moon before sunrise.",
       "imageKey": "planets"
     }
   ]
@@ -239,6 +254,11 @@
     "label": "Fred Espenak: 2027 Sky Event Almanac (GMT)",
     "url": "https://astropixels.com/almanac/almanac21/almanac2027gmt.html",
     "note": "Planetary and lunar alignments are global predictions. USNO supplies the primary phases and seasons. Checked 31 December 2026."
+  },
+  "nasaJanuary2027": {
+    "label": "NASA January skywatching guide",
+    "url": "https://science.nasa.gov/solar-system/skywatching/skywatching-tips/whats-up-january-2027-skywatching-tips-from-nasa/",
+    "note": "Venus, the closest full Moon of 2027 and Comet Encke."
   },
   "imoQuadrantids": {
     "label": "IMO Quadrantids observing guide",

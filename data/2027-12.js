@@ -121,6 +121,16 @@
           "usnoSeasons2027"
         ],
         "mediaKey": "sun"
+      },
+      {
+        "type": "sky",
+        "title": "Spica near the Moon",
+        "copy": "Spica passes 3.3° north of the Moon around 08:13 UTC. Try an early-morning landscape if the pair clears your horizon.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "23": [

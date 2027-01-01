@@ -122,6 +122,18 @@
         "mediaKey": "meteor"
       }
     ],
+    "23": [
+      {
+        "type": "sky",
+        "title": "Mars near Spica",
+        "copy": "Mars passes 1.7° north of Spica around 14:36 UTC. Try a short exposure to preserve the colour contrast in evening twilight.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "24": [
       {
         "type": "sky",

@@ -64,6 +64,18 @@
         "mediaKey": "planets"
       }
     ],
+    "9": [
+      {
+        "type": "sky",
+        "title": "Mars near the Moon",
+        "copy": "Mars passes 4.7° north of the Moon around 07:52 UTC. Check the separation at local dusk before choosing a lens.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
+      }
+    ],
     "10": [
       {
         "type": "moon",
@@ -156,6 +168,16 @@
           "imo2027"
         ],
         "mediaKey": "meteor"
+      },
+      {
+        "type": "sky",
+        "title": "Moon returns to the Pleiades",
+        "copy": "The Pleiades pass 1.0° south of the Moon around 16:20 UTC. Compare the waning crescent with the earlier pass on 1 July.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "31": [

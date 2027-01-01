@@ -130,6 +130,16 @@
           "almanac2027"
         ],
         "mediaKey": null
+      },
+      {
+        "type": "sky",
+        "title": "Mars near the Moon",
+        "copy": "Mars passes 4.3° north of the waxing Moon around 18:33 UTC. Frame the pair together and expose separately for the lunar surface.",
+        "fact": "Geocentric prediction. Visibility and timing vary by location.",
+        "sourceIds": [
+          "almanac2027"
+        ],
+        "mediaKey": "planets"
       }
     ],
     "20": [
